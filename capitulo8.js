@@ -258,7 +258,7 @@ window.LIVRO = {
   tituloPag: 'Laura, a Lâmina · As Quatro Vontades',
   tituloPagEn: 'Laura, the Blade · The Four Wills',
   capa: IMG('capa'),
-  proximo: { titulo: 'Capítulo IX · Aheryn', tituloEn: 'Chapter IX · Aheryn', url: '' },
+  proximo: { titulo: 'Capítulo IX · Aheryn', tituloEn: 'Chapter IX · Aheryn', url: 'https://marcelomartinsjorge.github.io/the4willschapter9/' },
   // as duas noites da areia acontecem em lugares que não são o dela; a terceira, no Último Gole, é na água da coluna inteira
   inicio: (st) => {
     st.bpm = 52; st.base = 52; st.mortos = []; st.inocentes = []; st.leituras = {}; st.lidos = [];

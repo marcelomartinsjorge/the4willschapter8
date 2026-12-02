@@ -389,3 +389,6 @@ Documento: `claude/CAP8_AUDITORIA_DIALOGOS_HUD_E_JOGOS.md` (Passagem 3, com toda
 
 ## v22 (27/11/2026)
 - Imagens novas ligadas: `f01a-moeda.jpg` (Continuar com o som `moeda` antes da linha da moeda; volta ao rosto no Continuar da água) e `a04-caderno.jpg` (fundo da opção "Estender a mão para o caderno"). Conferido: "orangery" igual ao Cap. IV nas 4 linhas; "galera/galé" não aparece no Cap. VIII. Cache ?v=22.
+
+## v23
+- Botão do fim do capítulo agora leva ao Cap. IX: `proximo.url` = https://marcelomartinsjorge.github.io/the4willschapter9/ (mesma aba). Texto: "Capítulo IX · Aheryn →" / "Chapter IX · Aheryn →".
