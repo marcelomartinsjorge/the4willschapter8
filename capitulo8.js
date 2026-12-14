@@ -71,7 +71,12 @@ const cadernoAubert = () => {   // (v21) o que o Aubert viu no Cap. VII e escrev
 const prece = (st) => st.escolhas.prece || null;
 const anselVivo = (st) => !(st.mortos || []).includes('ansel');
 const lavNaColuna = (st) => lavadeiraVeio() && st.escolhas.lavadeira8 !== 'devolver' && !(st.mortos || []).includes('lavadeira');
-const josephVeio = (st) => st.escolhas.joseph === 'ir';
+const josephVeio = (st) => ['ir', 'pedir'].includes(st.escolhas.joseph);
+const temCap4 = () => Object.keys(c4()).length > 0;   // (v24) o jogador tem o Cap. IV salvo
+const ganhouLamina = () => c4().titulo === 'lamina';   // (v24) D42: o apelido desde o Torneio
+const disseDentro = (k) => (c4().dentro || []).includes(k);   // (v24) P107: as frases ditas para dentro do aço no IV
+const usouSimon = () => !!c7().usouSimon;   // (v24) a prisioneira falou do irmão no interrogatório do VII
+const pistas = (st) => [usouSimon(), st.escolhas.aubert === 'caderno', !!(st.sala && st.sala.cisterna), matouORosto(), (st.noites || []).includes('feridos'), sabeNome()].filter(Boolean).length;   // (v24) P109
 const sabeNome = () => !!((c7().interrogatorio || {}).nome); // no Cap. VII ela disse à Laura que na Orla a chamam de Madrinha
 const fugiu = () => false;   // (v10) ela não escapa mais de corrente nenhuma: a caça termina na fila do Último Gole
 const rotaA = (st) => fugiu(st) || st.f.desmascarou === 'certo';
@@ -318,15 +323,21 @@ window.LIVRO = {
     { id: 'a02b', se: (st) => comJustine() && ['voce', 'nada'].includes(st.escolhas.justine), zona: 'capela', fundo: FD('a02-lado', '50% 40%', 'velas'),
       texto: [T('Ela espera, com a pena parada na mão.', 'She waits, the quill still in her hand.')], // N
       escolha: { id: 'sossegar', pergunta: T('Sossegar', 'Settle down'), opcoes: [
-        { id: 'prometo', voz: [{ voz: 'L09a', ms: 900 }, { voz: 'L26', em: ['Sempre te amei, minha Justine', 'I’ve always loved you, my Justine'] }], fundo: FD('a02-beijo', '45% 40%', 'velas'), aviso: T('Justine vai lembrar disso.', 'Justine will remember that.'), txt: T('— Prometo.', '— I promise.'),
+        { id: 'prometo', voz: [{ voz: 'L09a', ms: 900 }, { voz: 'L26', em: ['Sempre te amei, minha Justine', 'I’ve always loved you, my Justine'] }], fundo: FD('a02-beijo', '45% 40%', 'velas'), aviso: T('Justine guarda o sim.', 'Justine keeps the yes.'), txt: T('— Prometo.', '— I promise.'),
           resultado: [T('Ela fecha as mãos em volta das minhas e me beija, longo.', 'She closes her hands around mine and kisses me, long.'),
             T('— Eu te amo, Laura.', '— I love you, Laura.'), T('— Sempre te amei, minha Justine.', '— I’ve always loved you, my Justine.')] }, // N
-        { id: 'naoPrometo', voz: 'L09b', fundo: FD('a02-saida', '55% 45%', 'velas'), aviso: T('Justine vai lembrar disso.', 'Justine will remember that.'), txt: T('— Não prometo.', '— I won’t promise.'),
+        { id: 'naoPrometo', voz: 'L09b', fundo: FD('a02-saida', '55% 45%', 'velas'), aviso: T('Justine guarda o não.', 'Justine keeps the no.'), txt: T('— Não prometo.', '— I won’t promise.'),
           resultado: [T('— Ótimo. Obrigada por esclarecer as coisas. Boa viagem, Lâmina.', '— Fine. Thank you for making things clear. Safe travels, Blade.'), T('Ela levanta de uma vez e sai da capela. A porta bate atrás dela, e as velas tremem.', 'She gets up all at once and walks out of the chapel. The door bangs behind her, and the candles shiver.')] }, // N
       ] } },
 
     { id: 'a02c', se: (st) => comJustine() && st.escolhas.sossegar === 'prometo', zona: 'capela', fundo: FD('a02-porta', '62% 50%', 'velas'),
-      texto: [T('Levanto e vou para a porta. O peito aperta por deixar a Justine outra vez. Quero olhar para ela mais uma vez antes de ir. Saio sem me virar.', 'I get up and go to the door. It tightens my chest to leave Justine again. I want to look at her one more time before I go. I leave without turning round.')] }, // N
+      texto: [T('Levanto e vou para a porta. O peito aperta por deixar a Justine outra vez. Quero olhar para ela mais uma vez antes de ir.', 'I get up and go to the door. It tightens my chest to leave Justine again. I want to look at her one more time before I go.')], // N v24 · P105
+      escolha: { id: 'porta', pergunta: T('A porta', 'The door'), opcoes: [
+        { id: 'olhar', txt: T('Olhar para ela mais uma vez.', 'Look at her one more time.'),
+          resultado: [T('Viro na porta. Ela já voltou para o papel, mas a pena não se mexe. Saio.', 'I turn at the door. She has gone back to the paper, but the quill isn’t moving. I leave.')] }, // N v24
+        { id: 'sair', txt: T('Sair sem me virar.', 'Leave without turning round.'),
+          resultado: [T('Saio sem me virar.', 'I leave without turning round.')] }, // N v24 (o texto de antes)
+      ] } },
 
     // a mãe: o primeiro disparo
     { id: 'a03', vozes: [{ voz: 'L22', em: ['vigésima primeira vez', 'twenty-first time'] }], zona: 'aposentos', fundo: { img: IMG('a03-dolores'), kb: 'in', foco: '55% 50%', dim: .55, clima: 'velas' }, pico: { bpm: 108, ms: 9000 },
@@ -345,11 +356,11 @@ window.LIVRO = {
         T('— Se você não voltar, vou amaldiçoar aquele Torneio até o último dos poucos dias que me restam. Você sabe disso, não sabe?', '— If you don’t come back, I’ll curse that Tournament until the last of the few days I have left. You know that, don’t you?'), // N
       ],
       escolha: { id: 'dolores', pergunta: T('Minha mãe', 'My mother'), opcoes: [
-        { id: 'volto', fundo: FD('a03-maos', '62% 40%', 'velas'), voz: 'L07a', aviso: T('Sua mãe vai lembrar disso.', 'Your mother will remember that.'), txt: () => (plantou('markus') ? T('— Não se preocupe, mãe. Estou levando os nossos ⟦melhores⟧ soldados. Eu volto.', '— Don’t worry, Mother. I’m taking our ⟦best⟧ soldiers. I’ll come back.') : T('— Não se preocupe, mãe. Estou levando os nossos melhores soldados. Eu volto.', '— Don’t worry, Mother. I’m taking our best soldiers. I’ll come back.')),
+        { id: 'volto', fundo: FD('a03-maos', '62% 40%', 'velas'), voz: 'L07a', aviso: T('Minha mãe conta com a volta.', 'My mother is counting on my return.'), txt: () => (plantou('markus') ? T('— Não se preocupe, mãe. Estou levando os nossos ⟦melhores⟧ soldados. Eu volto.', '— Don’t worry, Mother. I’m taking our ⟦best⟧ soldiers. I’ll come back.') : T('— Não se preocupe, mãe. Estou levando os nossos melhores soldados. Eu volto.', '— Don’t worry, Mother. I’m taking our best soldiers. I’ll come back.')),
           resultado: () => [T('— Vou me preocupar sempre, Laura. Sou sua mãe.', '— I’ll always worry, Laura. I’m your mother.'), RABO_MAE()].filter(Boolean) }, // N
-        { id: 'simon', fundo: FD('a03-maos', '62% 40%', 'velas'), voz: 'L07b', aviso: T('Sua mãe vai lembrar disso.', 'Your mother will remember that.'), txt: T('— Estou fazendo isso pelo Simon, mãe. Sobraram poucos Grakh. Vai ser mais massacre que batalha.', '— I’m doing this for Simon, Mother. There are few Grakh left. It will be more slaughter than battle.'),
+        { id: 'simon', fundo: FD('a03-maos', '62% 40%', 'velas'), voz: 'L07b', aviso: T('Minha mãe guarda o nome dele.', 'My mother keeps his name.'), txt: T('— Estou fazendo isso pelo Simon, mãe. Sobraram poucos Grakh. Vai ser mais massacre que batalha.', '— I’m doing this for Simon, Mother. There are few Grakh left. It will be more slaughter than battle.'),
           resultado: () => [T('— O Simon era seu irmão, mas também era meu filho. — Os dedos dela apertam os meus. — Vou me preocupar sempre, Laura. Sou sua mãe.', '— Simon was your brother, but he was my son too. — Her fingers tighten on mine. — I’ll always worry, Laura. I’m your mother.'), RABO_MAE()].filter(Boolean) }, // N
-        { id: 'torneio', fundo: FD('a03-maos', '62% 40%', 'velas'), voz: 'L07c', aviso: T('Sua mãe vai lembrar disso.', 'Your mother will remember that.'), txt: T('— O Torneio foi o melhor dia da minha vida, mãe. Nada vai mudar isso.', '— The Tournament was the best day of my life, Mother. Nothing will change that.'),
+        { id: 'torneio', fundo: FD('a03-maos', '62% 40%', 'velas'), voz: 'L07c', aviso: T('Minha mãe guarda o Torneio.', 'My mother keeps the Tournament.'), txt: T('— O Torneio foi o melhor dia da minha vida, mãe. Nada vai mudar isso.', '— The Tournament was the best day of my life, Mother. Nothing will change that.'),
           resultado: [T('— Então não faça o melhor dia da sua vida virar o pior da sua mãe, filha.', '— Then don’t make the best day of your life the worst of your mother’s, daughter.')] }, // N
       ] } },
 
@@ -492,10 +503,14 @@ window.LIVRO = {
         T('A direita dele treme no couro do odre. A esquerda segura o gargalo. Os homens dele olham para mim.', 'His right hand shakes on the leather of the skin. His left holds the neck. His men look at me.'), // N
       ],
       escolha: { id: 'vinho', pergunta: T('O odre do Joseph', 'Joseph’s wineskin'), opcoes: [
-        { id: 'prometer', voz: 'L11a', fundo: FD('b01-brinde', '45% 40%', 'velas'), aviso: T('Joseph vai lembrar disso.', 'Joseph will remember that.'), txt: T('— Na volta do deserto, eu bebo com você.', '— When we’re back from the desert, I’ll drink with you.'),
+        { id: 'prometer', voz: 'L11a', fundo: FD('b01-brinde', '45% 40%', 'velas'), aviso: T('Joseph guarda o odre para a volta.', 'Joseph saves the wineskin for the return.'), txt: T('— Na volta do deserto, eu bebo com você.', '— When we’re back from the desert, I’ll drink with you.'),
           resultado: [T('— Se sobrar até lá! — Ele ri, e a roda de soldados ri junto. O fogo fica mais barulhento.', '— If there’s any left by then! — He laughs, and the ring of soldiers laughs with him. The fire gets louder.')] }, // N
-        { id: 'recriminar', voz: 'L11b', fundo: FD('b01-recusa', '45% 40%', 'velas'), aviso: T('Joseph vai lembrar disso.', 'Joseph will remember that.'), txt: T('— Nada de beber até cumprirmos a missão, Joseph.', '— No drinking until the mission is done, Joseph.'),
+        { id: 'recriminar', voz: 'L11b', fundo: FD('b01-recusa', '45% 40%', 'velas'), aviso: T('Joseph guarda a bronca.', 'Joseph keeps the rebuke.'), txt: T('— Nada de beber até cumprirmos a missão, Joseph.', '— No drinking until the mission is done, Joseph.'),
           resultado: [T('— Bah! Sempre fizemos isso, Laura.', '— Bah! We’ve always done this, Laura.')] }, // N
+        { id: 'lembrar', se: () => disseDentro('deslize5'), txt: T('— Eu disse que você ia lembrar.', '— I told you you’d remember.'),   // v24 · P107: a frase do túnel do IV (deslize5, dita para dentro do aço), agora alto
+          resultado: [T('— Disse? Quando?', '— Did you? When?'), T('— No túnel do Torneio. Para dentro do elmo.', '— In the tunnel at the Tournament. Into my helmet.'),
+            T('Ele para o odre no meio do caminho. Depois ri tão alto que a roda inteira vira para olhar.', 'He stops the skin halfway to his mouth. Then he laughs so loud the whole ring turns to look.'),
+            T('— Lembrei, alteza. Com vinte anos de atraso.', '— I remembered, Highness. Twenty years late.')] }, // N v24
         { id: 'ignorar', fundo: FD('b01-sozinho', '82% 45%', 'velas'), txt: T('Não responder.', 'Say nothing.'),
           resultado: [T('Deixo o odre no ar. Ele bebe sozinho, e os homens voltam a falar entre eles.', 'I leave the skin hanging in the air. He drinks alone, and his men go back to talking among themselves.')] }, // N
       ] } },
@@ -503,7 +518,7 @@ window.LIVRO = {
     { id: 'b01b', se: (st) => st.escolhas.vinho === 'recriminar', zona: 'acampamento', fundo: FD('b01-recusa', '45% 40%', 'velas'),
       texto: [T('A roda para de rir e espera a minha resposta.', 'The ring stops laughing and waits for my answer.')], // N
       escolha: { id: 'ordem', pergunta: T('Joseph', 'Joseph'), opcoes: [
-        { id: 'ordem', voz: 'L11c', aviso: T('Joseph vai lembrar disso.', 'Joseph will remember that.'), txt: T('— Estou falando sério, Joseph. É uma ordem.', '— I mean it, Joseph. That’s an order.'),
+        { id: 'ordem', voz: 'L11c', aviso: T('Joseph guarda a ordem.', 'Joseph keeps the order.'), txt: T('— Estou falando sério, Joseph. É uma ordem.', '— I mean it, Joseph. That’s an order.'),
           resultado: [T('— Certo… General-Rainha.', '— Very well… General-Queen.'), T('Ele vira o odre de boca para baixo e despeja o vinho na areia. Os soldados se olham, calados.', 'He turns the skin upside down and pours the wine into the sand. The soldiers look at one another, silent.')] }, // N
         { id: 'deixar', txt: T('Deixar o Joseph com o vinho dele.', 'Leave Joseph to his wine.'),
           resultado: [T('Ele bebe. A roda volta a falar, mais baixo.', 'He drinks. The ring starts talking again, quieter.')] }, // N
@@ -530,8 +545,16 @@ window.LIVRO = {
         T('— Com seis de folga.', '— With six to spare.'), // N
         T('— Com seis, Lâmina.', '— With six, Blade.'), // N
         T('Nunca usei a folga toda.', 'I have never used all of the margin.'), // N
-        T('À noite, a Terceira canta em volta do fogo A Rainha de Duas Coroas, a canção que um bardo da Capital fez sobre o meu Torneio. No verso em que nenhuma espada me toca, cantam mais alto. Faz vinte anos que esse verso é verdade.', 'At night, the Third sings The Queen of Two Crowns around the fire, the song a bard of the Capital made about my Tournament. At the verse where no sword touches me, they sing louder. That verse has been true for twenty years.'), // N
-      ] },
+        () => (temCap4() && !ganhouLamina()   // v24 · D42: quem não ganhou o apelido no IV
+          ? T('À noite, a Terceira canta em volta do fogo A Rainha de Duas Coroas, a canção que um bardo da Capital fez sobre o meu Torneio. No verso em que nenhuma espada me toca, cantam mais alto. Na canção, nenhuma me toca. Na final, a do Markus tocou.', 'At night, the Third sings The Queen of Two Crowns around the fire, the song a bard of the Capital made about my Tournament. At the verse where no sword touches me, they sing louder. In the song, none touches me. In the final, Markus’s did.')
+          : T('À noite, a Terceira canta em volta do fogo A Rainha de Duas Coroas, a canção que um bardo da Capital fez sobre o meu Torneio. No verso em que nenhuma espada me toca, cantam mais alto. Faz vinte anos que esse verso é verdade.', 'At night, the Third sings The Queen of Two Crowns around the fire, the song a bard of the Capital made about my Tournament. At the verse where no sword touches me, they sing louder. That verse has been true for twenty years.')), // N
+      ],
+      escolha: { id: 'cancao8', pergunta: T('A canção', 'The song'), opcoes: [   // v24 · P43, D40: a coluna canta, e ela fica ou sai
+        { id: 'ficar', txt: T('Ficar perto do fogo até o verso.', 'Stay by the fire until the verse.'),
+          resultado: [T('Fico. No verso, os homens da frente olham para mim, e eu sustento o olhar.', 'I stay. At the verse, the men in front look at me, and I hold their eyes.')] }, // N v24
+        { id: 'tenda', txt: T('Ir para a tenda antes do verso.', 'Go to my tent before the verse.'),
+          resultado: [T('Da tenda, o verso chega mais alto que os outros.', 'From the tent, the verse comes louder than the rest.')] }, // N v24
+      ] } },
 
     // ===================================================== III · A BOCA SECA (a caça)
     { id: 'parte-III', parte: 'III', zona: 'deserto', fundo: { img: IMG('c-dia'), kb: 'in', dim: .6, clima: 'poeira' },
@@ -544,9 +567,15 @@ window.LIVRO = {
       texto: [
         T('No décimo dia, perto das carroças, um servo cai no calor.', 'On the tenth day, near the wagons, a servant falls in the heat.'), // N
         () => ({ estrebaria: T('Um moço da estrebaria, de joelhos ao lado de um cavalo.', 'A stable boy, on his knees beside a horse.'), forja: T('Um ajudante de ferreiro, ao lado da forja sobre rodas.', 'A smith’s boy, beside the forge on wheels.'), feridos: T('Uma ajudante do curandeiro, com um balde vazio na mão.', 'A healer’s helper, an empty bucket in her hand.'), cozinha: T('Uma das ajudantes da cozinha, entre os sacos de sal.', 'One of the kitchen helpers, among the salt sacks.') }[lugarVerdadeiro()]), // N
-        T('Antes de alguém chegar, já está de pé, puxando a manga até cobrir o pulso.', 'Before anyone gets there, they are already up, pulling the sleeve down over the wrist.'), // N
-        T('Anoto o lugar e a hora. O rosto, não: quando chego perto, estão todos iguais de poeira.', 'I note the place and the hour. Not the face: by the time I get there, they are all the same under the dust.'), // N
-      ] },
+      ],
+      escolha: { id: 'servo', pergunta: T('O servo no chão', 'The servant on the ground'), opcoes: [   // v24 · P105, P95
+        { id: 'ir', txt: T('Ir até o servo eu mesma.', 'Go to the servant myself.'),
+          resultado: [T('Antes de eu chegar, já está de pé, puxando a manga até cobrir o pulso.', 'Before I get there, they are already up, pulling the sleeve down over the wrist.'),
+            T('Anoto o lugar e a hora. O rosto, não: quando chego perto, estão todos iguais de poeira.', 'I note the place and the hour. Not the face: by the time I get there, they are all the same under the dust.')] }, // N v24
+        { id: 'curandeiro', txt: T('Mandar chamar o curandeiro.', 'Send for the healer.'),
+          resultado: [T('O curandeiro chega com o balde. O servo já está de pé, puxando a manga até cobrir o pulso, e diz que foi o sol.', 'The healer comes with the bucket. The servant is already up, pulling the sleeve down over the wrist, and says it was the sun.'),
+            T('Anoto o lugar e a hora. O rosto, não: daqui, estão todos iguais de poeira.', 'I note the place and the hour. Not the face: from here, they are all the same under the dust.')] }, // N v24
+      ] } },
 
     // ===================================================== IV · AS GOELAS
     { id: 'parte-IV', parte: 'IV', zona: 'goelas', fundo: { img: IMG('d01-goelas'), kb: 'in', dim: .6, clima: 'poeira' },
@@ -557,11 +586,15 @@ window.LIVRO = {
         T('As Goelas aparecem no fim do décimo primeiro dia: a cerca de estacas, o muro velho dos Grakh em volta do poço mais fundo, a roda em cima do poço e o estandarte vermelho com a balança, que alguém lavou.', 'The Gullets appear at the end of the eleventh day: the stake fence, the Grakh’s old wall around the deepest well, the wheel above the well and the red banner with the scales, which someone has washed.'), // N
         T('Dos cento e vinte homens do posto, sobraram trinta e um. Estão em fila na porta da cerca. O mais velho mal tem barba.', 'Of the hundred and twenty men of the post, thirty-one are left. They are lined up at the fence gate. The oldest barely has a beard.'), // N
         T('Os meus soldados bebem do poço até a barriga doer. Deixo.', 'My soldiers drink from the well until their bellies hurt. I let them.'), // N
-        T('Bebo também. A outra sede continua.', 'I drink too. The other thirst stays.'), // N
+      ],
+      escolha: { id: 'poco', pergunta: T('O poço', 'The well'), opcoes: (() => { const resto = [   // v24 · P105
         T('Meu pai morreu neste chão quando eu tinha quinze anos, num dia de eclipse.', 'My father died on this ground when I was fifteen, on the day of an eclipse.'), // N
         T('— Firmes! É só o escuro! Segurem a linha!', '— Steady! It’s only the dark! Hold the line!'), // N
         T('Meu irmão morreu aqui também. A notícia levou oito dias até a Capital. Eu levei oitenta e um para sair de lá, e onze para chegar aqui. Parece que tudo aconteceu na mesma semana.', 'My brother died here too. The news took eight days to reach the Capital. It took me eighty-one to leave, and eleven to get here. It feels as if it all happened in the same week.'), // N
-      ] },
+      ]; return [
+        { id: 'junto', txt: T('Beber com eles, agora.', 'Drink with them, now.'), resultado: [T('Bebo também. A outra sede continua.', 'I drink too. The other thirst stays.'), ...resto] }, // N (o texto de antes)
+        { id: 'ultima', txt: T('Esperar o último soldado beber.', 'Wait for the last soldier to drink.'), resultado: [T('Bebo por último, com o balde já raspando o fundo. A outra sede continua.', 'I drink last, with the bucket already scraping the bottom. The other thirst stays.'), ...resto] }, // N v24
+      ]; })() } },
 
     { id: 'd02', zona: 'goelas-noite', fundo: { img: IMG('d02-noite'), kb: 'in', foco: '50% 50%', dim: .5 },
       texto: [
@@ -592,6 +625,18 @@ window.LIVRO = {
         T('— Contaram que foi aqui, senhora. Eu estava no estábulo, com a porta trancada. Quem viu foi o sentinela do pão.', '— They said it was here, my lady. I was in the stable, with the door barred. The one who saw it was the sentry with the bread.'),
         T('O sentinela do pão ficou na areia, faz quatro dias. Fui eu que mandei.', 'The sentry with the bread was left in the sand four days ago. I gave the order.'),
       ]) },
+
+    // v24 · o lugar onde ele caiu: a resposta da Laura ao Ansel (só com o Ansel vivo; os dois dedos ficam para o túmulo)
+    { id: 'd03b', se: (st) => anselVivo(st), zona: 'goelas', fundo: { img: IMG('d03-chao'), kb: 'in', foco: '60% 55%', dim: .5 },
+      texto: [T('Ansel fica ao meu lado e espera.', 'Ansel stays beside me and waits.')], // N v24
+      escolha: { id: 'lugar', pergunta: T('Onde ele caiu', 'Where he fell'), opcoes: [
+        { id: 'areia', txt: T('Pôr a mão na areia, onde ele caiu.', 'Put my hand on the sand, where he fell.'),
+          resultado: [T('A areia está quente, igual à do resto. Não sobrou nada dele aqui. O Ansel olha para o poço.', 'The sand is warm, the same as everywhere else. Nothing of him is left here. Ansel looks at the well.')] }, // N v24
+        { id: 'medir', txt: T('Medir com os meus passos a distância até onde o grande ajoelhou.', 'Pace out the distance to where the big one knelt.'),
+          resultado: [T('Três passos. A maça alcança mais longe que isso.', 'Three paces. A mace reaches farther than that.')] }, // N v24
+        { id: 'pao', txt: T('Agradecer ao Ansel pelo pão, e não dizer mais nada.', 'Thank Ansel for the bread, and say nothing more.'),
+          resultado: [T('Ele não sabe o que fazer com o obrigado. Fica parado até eu ir embora.', 'He doesn’t know what to do with the thanks. He stands there until I leave.')] }, // N v24
+      ] } },
 
     { id: 'd04', zona: 'goelas', fundo: { img: IMG('d04-roda'), kb: 'in', foco: '50% 45%', dim: .45 },
       texto: [
@@ -626,11 +671,25 @@ window.LIVRO = {
         (st) => (anselVivo(st) && rangido() !== 'acabar'
           ? T('Bato dois dedos no peito. Uma vez, como ele bateu. Depois a outra, a que não veio.', 'I tap two fingers on my chest. Once, the way he did. Then the second, the one that never came.')
           : T('Bato dois dedos no peito, duas vezes. Mais uma rodada.', 'I tap two fingers on my chest, twice. One more round.')), // N
+        se(() => c4().sinalSimon === 'sinal', T('Na chuva do Torneio, ele bateu duas, e eu bati duas de volta.', 'In the rain at the Tournament, he tapped twice, and I tapped twice back.')), // N v24 · P31 lido do IV
+        se(() => c4().sinalSimon === 'parada', T('Na chuva do Torneio, ele bateu duas, e eu fiquei parada.', 'In the rain at the Tournament, he tapped twice, and I stood still.')), // N v24
+        se(() => usouSimon(), T('A última pessoa que me falou dele foi a prisioneira da Ala Funda.', 'The last person who spoke to me of him was the prisoner in the Deep Ward.')), // N v24 (só a primeira frase: o resto é do jogador)
         se((st) => st.escolhas.espada === 'levar', T('Tiro a espada dele da cintura e encosto o cabo nas pedras. — Ela volta suja, irmão.', 'I draw his sword from my belt and rest the hilt against the stones. — It’s coming back dirty, brother.')), // N
-        se((st) => anselVivo(st), T('Atrás de mim, Ansel se ajoelha também e põe um pedaço de pão em cima das pedras.', 'Behind me, Ansel kneels too and sets a piece of bread on the stones.')), // N
         T('O pulso bate no pescoço, alto. As mãos não param no joelho. Fico até elas pararem.', 'My pulse beats high in my neck. My hands won’t keep still on my knee. I stay until they do.'), // N
-        T('Quando levanto, vejo lá embaixo, no pé do muro, outro túmulo. Mais velho.', 'When I stand, I see another grave down below, at the foot of the wall. Older.'), // N
-      ],
+      ] },
+
+    // v24 · o pão do Ansel nas pedras (P90): o que volta para ele
+    { id: 'd05p', se: (st) => anselVivo(st), zona: 'goelas', fundo: { img: IMG('d05-tumulo'), kb: 'in', foco: '50% 40%', dim: .5 },
+      texto: [T('Atrás de mim, Ansel se ajoelha também e põe um pedaço de pão em cima das pedras.', 'Behind me, Ansel kneels too and sets a piece of bread on the stones.')], // N
+      escolha: { id: 'pao8', pergunta: T('O pão nas pedras', 'The bread on the stones'), opcoes: [
+        { id: 'deixar', txt: T('Deixar o pão onde está.', 'Leave the bread where it is.'),
+          resultado: [T('O vento tira a poeira de cima do pão e deixa o pão.', 'The wind lifts the dust off the bread and leaves the bread.')] }, // N v24
+        { id: 'partir', txt: T('Partir o pão no meio e deixar a metade maior nas pedras.', 'Break the bread in two and leave the bigger half on the stones.'),
+          resultado: [T('Como no laranjal. Desta vez, a metade maior é dele.', 'As in the orangery. This time, the bigger half is his.')] }, // N v24
+      ] } },
+
+    { id: 'd05q', zona: 'goelas', fundo: { img: IMG('d05-tumulo'), kb: 'in', foco: '50% 40%', dim: .5 },
+      texto: [T('Quando levanto, vejo lá embaixo, no pé do muro, outro túmulo. Mais velho.', 'When I stand, I see another grave down below, at the foot of the wall. Older.')], // N
       escolha: { id: 'pai', pergunta: T('O pé do muro', 'The foot of the wall'), opcoes: [
         { id: 'visitar', txt: T('Descer até o túmulo do meu pai.', 'Go down to my father’s grave.'), resultado: [T('Desço pelo lado de dentro do muro, devagar, pelas pedras soltas.', 'I climb down the inside of the wall, carefully, over the loose stones.')] }, // N
         { id: 'voltar', txt: T('Voltar para o posto.', 'Go back to the post.'), resultado: [T('Desço pelo outro lado. Meu pai esperou vinte e um anos. Espera mais um pouco.', 'I climb down the other side. My father has waited twenty-one years. He can wait a little longer.')] }, // N
@@ -644,8 +703,14 @@ window.LIVRO = {
         T('Quando eu era menina, ele era as costas de um cavalo saindo pelo portão sul. Quando voltava, jantava com os generais, e eu jantava no quarto. Sei mais dele pelos relatórios do que pela voz.', 'When I was a girl, he was the back of a horse riding out of the south gate. When he came home, he dined with his generals, and I dined in my room. I know more of him from reports than from his voice.'), // N
         T('Fico de pé na frente das pedras. Não sei o que se diz a um pai assim.', 'I stand in front of the stones. I don’t know what you say to a father like that.'), // N
         T('— O Simon está lá em cima, pai. Do lado de onde se vê a roda.', '— Simon is up there, Father. On the side where you can see the wheel.'), // N
-        T('O vento passa pela ponta de ferro do estandarte e assobia fino. Fico até o vento parar.', 'The wind passes over the iron tip of the banner and whistles thin. I stay until the wind stops.'), // N
-      ] },
+        T('O vento passa pela ponta de ferro do estandarte e assobia fino.', 'The wind passes over the iron tip of the banner and whistles thin.'), // N
+      ],
+      escolha: { id: 'paiDito', pergunta: T('Meu pai', 'My father'), opcoes: [   // v24 · D39 e P107: a frase dita inteira
+        { id: 'dizer', txt: () => (disseDentro('grito') ? T('— Fui eu, pai. No Torneio, fui eu.', '— It was me, Father. At the Tournament, it was me.') : T('— Eu venci o seu Torneio, pai.', '— I won your Tournament, Father.')),
+          resultado: [T('Falo alto. O vento leva para o lado da roda. Fico até ele parar.', 'I say it out loud. The wind carries it toward the wheel. I stay until it stops.')] }, // N v24
+        { id: 'calar', txt: T('Ficar até o vento parar.', 'Stay until the wind stops.'),
+          resultado: [T('Fico até o vento parar.', 'I stay until the wind stops.')] }, // N (o texto de antes)
+      ] } },
 
     // Joseph pede para ficar
     { id: 'd06', vozes: [{ voz: 'L32', em: ['Você quis uma última campanha', 'You wanted one last campaign'] }], zona: 'goelas', fundo: { img: IMG('d06-joseph'), kb: 'in', foco: '65% 40%', dim: .5 },
@@ -662,8 +727,11 @@ window.LIVRO = {
         { id: 'ficar', voz: [{ voz: 'L33', em: ['E guarda o vinho, Joseph', 'And keep the wine, Joseph'] }], fundo: FD('d06-ficar', '72% 40%'), txt: T('Deixar Joseph no posto.', 'Leave Joseph at the post.'),
           resultado: (st) => [T('— Obrigado, alteza.', '— Thank you, Highness.'), T('Ele tira as mãos do cinto. A direita treme. Ele deixa tremer.', 'He takes his hands off his belt. The right one shakes. He lets it.'),
             st.escolhas.vinho === 'prometer' ? T('— E guarda o vinho, Joseph. Na volta, eu bebo com você.', '— And keep the wine, Joseph. When I’m back, I’ll drink with you.') : null].filter(Boolean) }, // N
-        { id: 'ir', fundo: FD('d06-ir', '75% 40%'), aviso: T('Joseph vai lembrar disso.', 'Joseph will remember that.'), txt: T('Mandar Joseph seguir com a coluna.', 'Order Joseph on with the column.'),
+        { id: 'ir', fundo: FD('d06-ir', '75% 40%'), aviso: T('Joseph vai porque eu mandei.', 'Joseph goes because I ordered it.'), txt: T('Mandar Joseph seguir com a coluna.', 'Order Joseph on with the column.'),
           resultado: [T('— Às suas ordens, alteza.', '— At your command, Highness.'), T('Ele monta com a mão esquerda e não fala mais até o fim da tarde.', 'He mounts with his left hand and says nothing more until the end of the afternoon.')] }, // N
+        { id: 'pedir', fundo: FD('d06-ir', '75% 40%'), aviso: T('Joseph vai porque eu pedi.', 'Joseph goes because I asked.'), txt: T('— Vem comigo, Joseph. Eu peço.', '— Come with me, Joseph. I’m asking.'),   // v24 · D39: dizer inteira
+          resultado: [T('Ele olha para mim um tempo. Depois para a roda.', 'He looks at me for a while. Then at the wheel.'), T('— Pedido da Laura eu nunca soube recusar.', '— I never knew how to refuse Laura when she asked.'),
+            T('Ele monta com a mão esquerda.', 'He mounts with his left hand.')] }, // N v24
       ] } },
 
     { id: 'd07', zona: 'goelas', fundo: { img: IMG('d07-batedores'), kb: 'in', foco: '72% 50%', dim: .5 }, sons: [{ s: SFX('corneta-redom'), p: 4, v: .8 }],
@@ -717,6 +785,8 @@ window.LIVRO = {
         T('O Varr me acha acordada perto dos cavalos e põe a mão no meu ombro, como faz com os soldados dele.', 'Varr finds me awake by the horses and puts his hand on my shoulder, the way he does with his own soldiers.'), // N
         T('— Amanhã, Lâmina.', '— Tomorrow, Blade.'), // N
         T('— Amanhã.', '— Tomorrow.'), // N
+        se(() => ganhouLamina(), T('Ele me chama assim desde o Torneio.', 'He has called me that since the Tournament.')), // N v24 · D42
+        se(() => temCap4() && !ganhouLamina(), T('No Torneio, ninguém me chamava assim. O nome veio depois, campanha por campanha.', 'At the Tournament, no one called me that. The name came later, one campaign at a time.')), // N v24 · D42
         T('— Meu pai tem uma estátua pequena num jardim que não recebe visita. Eu queria uma canção.', '— My father has a small statue in a garden nobody visits. I wanted a song.'), // N
         se(() => plantou('varr'), T('— ⟦Nenhum homem quer ser o que ficou em casa⟧, Lâmina. Eu já fui.', '— ⟦No man wants to be the one who stayed home⟧, Blade. I have been.')), // N v21
         se(() => varr4() === 'ajudar', T('— Há vinte anos, na prova dos escribas, tinha um tal de Merrow na mesa do lado.', '— Twenty years ago, at the scribes’ trial, there was someone called Merrow at the next table.')), // N
@@ -740,10 +810,16 @@ window.LIVRO = {
         (st) => (disfarce() === 'nell' && !fugiu(st) && !(st.mortos || []).includes('nell')
           ? T('Nell entra com uma tigela de ensopado frio e põe na mesa, ao lado do mapa. Sai sem eu pedir.', 'Nell comes in with a bowl of cold stew and sets it on the table beside the map. She leaves without my asking.')
           : T('Um moço da cozinha entra com uma tigela de ensopado frio e põe na mesa, ao lado do mapa.', 'A kitchen boy comes in with a bowl of cold stew and sets it on the table beside the map.')), // N
-        T('Como tudo. Devolvo a tigela vazia ao guarda da porta.', 'I eat all of it. I hand the empty bowl to the guard at the door.'), // N
         T('Amanhã eu vejo a cara de quem matou o Simon.', 'Tomorrow I see the face of whoever killed Simon.'), // N
         T('Lá fora, a areia começa a clarear.', 'Outside, the sand begins to grow light.'), // N
-      ] },
+      ],
+      escolha: { id: 'tigela', pergunta: T('A tigela', 'The bowl'), opcoes: [   // v24 · P105, P108
+        { id: 'comer', txt: T('Comer tudo.', 'Eat all of it.'),
+          resultado: (st) => [T('Como tudo. Devolvo a tigela vazia ao guarda da porta.', 'I eat all of it. I hand the empty bowl to the guard at the door.'),
+            st.escolhas.promessaMae === 'comer' ? T('Prometi à minha mãe.', 'I promised my mother.') : null].filter(Boolean) }, // N
+        { id: 'cheia', txt: T('Devolver a tigela cheia.', 'Hand back the bowl full.'),
+          resultado: [T('O guarda olha a tigela, depois para mim. Na Capital, o Tobias leva a bandeja assim há oitenta e um dias.', 'The guard looks at the bowl, then at me. In the Capital, Tobias has carried the tray out like that for eighty-one days.')] }, // N v24
+      ] } },
 
     // o amanhecer: a última água some. Agora não tem mais noite para esperar.
     { id: 'e04b', zona: 'amanhecer', fundo: { img: IMG('e05-fila'), kb: 'in', foco: '40% 50%', dim: .5 },
@@ -766,13 +842,26 @@ window.LIVRO = {
         r.push(T('No livro de lendas da biblioteca, a Madrinha da Orla nunca tem o mesmo rosto duas vezes. Li aos catorze anos. Na página seguinte vinha o dragão do norte.', 'In the book of legends in the library, the Godmother of the Shore never wears the same face twice. I read it at fourteen. The next page was the dragon of the north.'),
           T('Não tenho mais noite para esperar.', 'I have no more nights to wait.'));
         return r;
-      } },
+      },
+      escolha: { id: 'deducao', pergunta: T('O que eu sei', 'What I know'), opcoes: [   // v24 · P109: a Laura chega sozinha ao que o jogador sabe
+        { id: 'juntar', riscavel: true, se: (st) => pistas(st) >= 2, porque: T('Ainda não sei o bastante para dizer isso.', 'I don’t know enough yet to say it.'),
+          txt: T('Juntar o que eu sei sobre a prisioneira da Ala Funda.', 'Put together what I know about the prisoner of the Deep Ward.'),
+          efeito: (s) => { s.f.deduziu = true; },
+          resultado: (st) => [T('A Nymae da Orla dormiu semanas debaixo do templo da guarda, e saiu sem ser vista.', 'The Nymae of the Shore slept for weeks under the guard’s temple, and left unseen.'),
+            st.sala && st.sala.cisterna ? T('Debaixo da laje do quarto dela, a cisterna.', 'Under the flagstone of her room, the cistern.') : null,
+            usouSimon() ? T('Na cela, ela me falou do deserto, e de quem matou o meu irmão.', 'In the cell, she spoke to me of the desert, and of who killed my brother.') : null,
+            T('A água que some e não deixa rastro.', 'The water that goes and leaves no trail.'),
+            T('Ela quis que eu viesse. Vim, e trouxe ela junto.', 'She wanted me to come. I came, and brought her with me.')].filter(Boolean) }, // N v24
+        { id: 'sair', txt: T('Sair para a fila.', 'Go out to the line.'),
+          resultado: [T('Saio da tenda. A fila já está se formando na crista.', 'I leave the tent. The line is already forming on the crest.')] }, // N v24
+      ] } },
 
     { id: 'e05', vozes: [{ voz: 'L30', em: ['Sei onde olhar', 'I know where to look'] }], zona: 'amanhecer', fundo: { img: IMG('e05-fila'), kb: 'in', foco: '55% 45%', dim: .45 },
       texto: [
         T('Mando a coluna formar na crista da duna, de frente para o vale. Os servos, na frente da coluna, numa fila só, de costas para o Pira.', 'I order the column to form up on the crest of the dune, facing the valley. The servants in front of the column, in a single line, their backs to the Pyre.'), // N
         (st) => T('Ando diante da fila. Os moços da estrebaria. O ferreiro e o ajudante. As moças da cozinha. As ajudantes do curandeiro.', 'I walk along the line. The stable boys. The smith and his boy. The kitchen girls. The healer’s helpers.') + (lavNaColuna(st) ? T(' A Nymae, no fim.', ' The Nymae, at the end.') : ''), // N
         T('O que tirou a nossa água está nesta fila, ou não está em lugar nenhum.', 'Whatever took our water is in this line, or it is nowhere.'), // N
+        se((st) => !!st.f.deduziu, T('Ela está nesta fila. Falta o rosto.', 'She is in this line. What I lack is the face.')), // N v24 · P109
         se(() => intendenteViu() || matouORosto(), T('Sei onde olhar.', 'I know where to look.')), // N
         T('Pergunto, alto, para a fila:', 'I ask the line, loud:'), // N
         T('— Quem esvaziou os barris?', '— Who emptied the barrels?'), // N
@@ -798,8 +887,18 @@ window.LIVRO = {
         T('Primeiro a pele do pescoço, em placas finas, azul-cinza. Depois as orelhas, que descolam da cabeça e abrem em nadadeira. O corpo encolhe dentro da roupa de servo até a manga cobrir a mão. Os dois soldados soltam os braços ao mesmo tempo.', 'First the skin of the neck, in thin blue-grey plates. Then the ears, which peel away from the head and open into fins. The body shrinks inside the servant’s clothes until the sleeve covers the hand. The two soldiers let go of the arms at the same moment.'), // N
         { continuar: true, s: SFX('moeda'), fundo: FD('f01a-moeda', '30% 50%') },   // (v22) a moeda na areia
         T('Alguma coisa cai da manga na areia. Uma moeda de prata, com a balança para cima. Do outro lado, sou eu.', 'Something falls from the sleeve onto the sand. A silver coin, scales up. On the other side, it’s me.'), // N v21
+      ],
+      escolha: { id: 'moeda8', pergunta: T('A moeda', 'The coin'), opcoes: [   // v24 · P75: a moeda da Laura, que a Madrinha levou do VII até aqui
+        { id: 'pegar', txt: T('Pegar a moeda.', 'Pick up the coin.'), resultado: [T('Prata gasta de dedo. Alguém passou muito tempo com o meu rosto na mão.', 'Silver worn by fingers. Someone spent a long time with my face in their hand.')] }, // N v24
+        { id: 'deixar', txt: T('Deixar na areia.', 'Leave it in the sand.'), resultado: [T('A areia cobre a balança primeiro.', 'The sand covers the scales first.')] }, // N v24
+      ] } },
+
+    { id: 'f01c', se: (st) => st.f.desmascarou === 'certo', zona: 'amanhecer', fundo: { img: IMG('f-rosto'), kb: 'in', foco: '48% 35%', dim: .45 },
+      texto: [
+        se((st) => lavNaColuna(st) && ELA() !== 'lavadeira', T('No fim da fila, a Nymae da argola se ajoelha na areia. Não é para mim.', 'At the end of the line, the Nymae with the ring kneels in the sand. Not for me.')), // N v24
         (st) => (sabeNome() ? T('A Madrinha. Conheço esse rosto de uma tarde inteira na Ala Funda.', 'The Godmother. I know this face from a whole afternoon in the Deep Ward.')
           : T('Conheço esse rosto de uma tarde inteira na Ala Funda.', 'I know this face from a whole afternoon in the Deep Ward.')), // N
+        se((st) => !!st.f.deduziu, T('Ela me quis no deserto, e eu vim.', 'She wanted me in the desert, and I came.')), // N v24 · P109
         T('Ela olha para mim, depois para a coluna na crista, de uma ponta à outra, devagar, como eu olhei no portão sul.', 'She looks at me, then at the column on the crest, from one end to the other, slowly, the way I looked at it at the south gate.'), // N
         T('— Você trouxe os melhores, Laura.', '— You brought the best, Laura.'), // N
         { continuar: true, s: SFX('agua-sobe'), fundo: { img: IMG('f-rosto'), kb: 'in', foco: '48% 35%', dim: .45 }, fx: [{ fx: 'tremor', ms: 300, dur: 1600, forca: .6 }] },
@@ -868,7 +967,13 @@ window.LIVRO = {
           : [T('Os Grakh viram a água derrubar a nossa carga. Eles vêm, os poucos que são, dos acampamentos para dentro do vale, com o mais alto na frente.', 'The Grakh saw the water bring down our charge. They come, the few of them there are, out of the camps and into the valley, with the tallest in front.')]), // N
         () => ((c6().aoLado || []).includes('ikk') ? T('Uma flecha de longe derruba o sargento ao meu lado. Lá atrás, em cima de uma pedra, uma Grakh de arco puxa a próxima.', 'An arrow from far off brings down the sergeant beside me. Back there, on top of a rock, a Grakh with a bow is drawing the next.') : null), // N
         () => ((c6().aoLado || []).includes('dorgh') ? T('Ao lado do grande, um Grakh mais velho, com um corte antigo no braço, bate com o porrete em tudo o que se mexe.', 'Beside the big one, an older Grakh with an old cut on his arm clubs everything that moves.') : null), // N
-      ] },
+      ],
+      escolha: { id: 'ordem8', pergunta: T('A ordem', 'The order'), opcoes: [   // v24 · P95: a ordem é a fala; alguém com rosto cumpre
+        { id: 'bronze', txt: T('— Terceira, escudos para o compasso!', '— Third, shields to the beat!'),
+          resultado: [T('A Terceira gira e fecha de frente para o poente. Os Grakh vão ter as nossas costas, e eu vou ter o grande.', 'The Third wheels and closes up facing west. The Grakh will have our backs, and I will have the big one.')] }, // N v24
+        { id: 'grakh', txt: T('— Cavalaria, nos Grakh! Terceira, segura o bronze!', '— Cavalry, at the Grakh! Third, hold the bronze!'),
+          resultado: [T('O que sobrou da cavalaria sai pelo flanco, na direção do mais alto. A Terceira fica sozinha com o compasso.', 'What is left of the cavalry goes out by the flank, toward the tallest. The Third is left alone with the beat.')] }, // N v24
+      ] } },
 
     // a batalha de três lados: o bronze, os Grakh e a água dela, tudo ao mesmo tempo
     { id: 'f03b', zona: 'batalha', fundo: { img: IMG('f-linha'), kb: 'in', foco: '50% 45%', dim: .45 },
@@ -906,6 +1011,14 @@ window.LIVRO = {
         se((st) => st.escolhas.varr8 === 'foco', T('Depois volta para a linha sem esperar resposta.', 'Then he goes back to the line without waiting for an answer.')), // N v21
       // N
       ] },
+
+    // v24 · a moeda na rota B: cai quando ela cai
+    { id: 'f05m', se: (st) => !rotaA(st), zona: 'batalha', fundo: FD('f01a-moeda', '30% 50%'), sons: [{ s: SFX('moeda'), p: 0, v: .8 }],
+      texto: [T('Na lama, perto da mão dela, uma moeda de prata, com a balança para cima. Do outro lado, sou eu.', 'In the mud, near her hand, a silver coin, scales up. On the other side, it’s me.')], // N v24
+      escolha: { id: 'moeda8', pergunta: T('A moeda', 'The coin'), opcoes: [
+        { id: 'pegar', txt: T('Pegar a moeda.', 'Pick up the coin.'), resultado: [T('Prata gasta de dedo. Alguém passou muito tempo com o meu rosto na mão.', 'Silver worn by fingers. Someone spent a long time with my face in their hand.')] },
+        { id: 'deixar', txt: T('Deixar na lama.', 'Leave it in the mud.'), resultado: [T('A lama cobre a balança primeiro.', 'The mud covers the scales first.')] }, // N v24
+      ] } },
 
     { id: 'f06', zona: 'duelo', fundo: { img: IMG('f-kronk'), kb: 'in', foco: '52% 40%', dim: .45 }, sons: [{ s: SFX('passos-pesados'), p: 0, v: .9 }, { fx: 'tremor', p: 3, dur: 500, forca: .4 }, { s: SFX('espada-desembainha'), p: 5, v: .9 }],
       texto: [
@@ -1028,8 +1141,19 @@ window.LIVRO = {
         se((st) => st.escolhas.dolores === 'volto', T('Eu disse a ela que voltava. Volto.', 'I told her I would come back. I am coming back.')), // N v21
         se((st) => st.escolhas.dolores === 'simon', T('Eu disse a ela que era pelo Simon. Não sei o que digo agora.', 'I told her it was for Simon. I don’t know what I tell her now.')), // N v21
         se((st) => st.escolhas.dolores === 'torneio', T('Eu disse a ela que nada venceria aquele dia. Ainda não venceu.', 'I told her nothing would ever beat that day. Nothing has.')), // N v21
-        T('Seguro a tigela. Na Capital, minha mãe vai contar vinte e uma.', 'I hold the bowl. In the Capital, my mother will count twenty-one.'), // N
-      ] },
+        se((st) => st.escolhas.moeda8 === 'pegar', T('Na outra mão, a moeda.', 'In my other hand, the coin.')), // N v24
+      ],
+      escolha: { id: 'tigela8', pergunta: T('A tigela', 'The bowl'), opcoes: (st) => {   // v24 · P105, P108: a última volta do prato cheio
+        const fim = T('Na Capital, minha mãe vai contar vinte e uma.', 'In the Capital, my mother will count twenty-one.');
+        return [
+          { id: 'comer', txt: T('Comer, ali na porta da cerca.', 'Eat, there at the fence gate.'),
+            resultado: [T('Como tudo, de pé, na porta da cerca.', 'I eat it all, standing, at the fence gate.'), st.escolhas.tigela === 'cheia' ? T('Desta vez, eu como.', 'This time, I eat.') : null, fim].filter(Boolean) }, // N v24
+          { id: 'segurar', txt: T('Segurar a tigela.', 'Hold the bowl.'), resultado: [T('Seguro a tigela.', 'I hold the bowl.'), fim] }, // N (o texto de antes)
+          { id: 'devolver', txt: josephVeio(st) ? T('Devolver a tigela cheia.', 'Hand back the bowl full.') : T('Devolver a tigela ao Joseph.', 'Hand the bowl back to Joseph.'),
+            resultado: [josephVeio(st) ? T('Quem me deu pega de volta, sem dizer nada, e não tira os olhos da tigela.', 'Whoever gave it to me takes it back, without a word, and doesn’t take their eyes off the bowl.')
+              : T('Joseph pega de volta, sem dizer nada, e não tira os olhos da tigela.', 'Joseph takes it back, without a word, and doesn’t take his eyes off the bowl.'), fim] }, // N v24
+        ];
+      } } },
 
   ],
 
@@ -1040,7 +1164,7 @@ window.LIVRO = {
     inocentes: (st.inocentes || []).slice(), mortos: (st.mortos || []).slice(), ladrao: !!st.f.ladraoMorto, moral: moral(st),
     fugiu: fugiu(st), desmascarou: fugiu(st) ? 'cedo' : (st.f.desmascarou || null), rota: rotaA(st) ? 'A' : 'B',
     joseph: josephVeio(st) ? 'morreu' : 'ficou', ansel: anselVivo(st), presagio: !!(st.chao && st.chao.acertos >= 6), vigia: st.escolhas.vigia || null,
-    roda: (st.roda && st.roda.voltas) || 0, kronk: st.duelo || null, maior: st.maior || null,
+    roda: (st.roda && st.roda.voltas) || 0, deduziu: !!st.f.deduziu, moeda: st.escolhas.moeda8 || null, pao: st.escolhas.pao8 || null, tigela: st.escolhas.tigela8 || null, joseph8: st.escolhas.joseph || null,   // v24 kronk: st.duelo || null, maior: st.maior || null,
     aubert: st.escolhas.aubert || null, tons: (st.tons || []).slice(), chao: st.chao ? { resposta: st.chao.resposta || null, ouvidas: st.chao.ouvidas || 0 } : null, rodaLembrou: st.roda ? (st.roda.voltas >= 12 ? 'tudo' : 'cortou') : null,   // v21
     sobreviventes: sobreviventes(st), comeu: true, pontos: st.pontos || null, escolhas: st.escolhas,
   }),
@@ -1068,6 +1192,8 @@ window.LIVRO = {
     notas.push({ comer: L('Laura prometeu à mãe que ia comer. Na estrada, comeu.', 'Laura promised her mother she would eat. On the road, she did.'), rezar: L('Laura prometeu à mãe que ia rezar por ela.', 'Laura promised her mother she would pray for her.') }[st.escolhas.promessaMae] || '');
     notas.push({ mae: L('No templo, Laura pediu força para a mãe. Uma vela subiu mais alta.', 'In the temple, Laura asked strength for her mother. One candle burned higher.'), grakh: L('No templo, Laura pediu o Grakh das Goelas. Nada se mexeu.', 'In the temple, Laura asked for the Grakh of the Gullets. Nothing moved.'), perdao: L('No templo, Laura pediu perdão. O ombro pesou.', 'In the temple, Laura asked forgiveness. Her shoulder grew heavy.') }[prece(st)] || '');
     if (comJustine()) notas.push(st.escolhas.sossegar === 'prometo' ? L('Laura prometeu à Justine que, na volta, ia sossegar.', 'Laura promised Justine that, once back, she would settle down.') : L('Justine saiu da capela sem olhar para trás.', 'Justine walked out of the chapel without looking back.'));
+    if (st.f.deduziu) notas.push(L('Laura juntou as pistas sozinha: na véspera, já sabia quem estava na coluna.', 'Laura put the clues together on her own: on the eve, she already knew who was in the column.'));   // v24
+    if (st.escolhas.moeda8 === 'pegar') notas.push(L('Laura voltou para as Goelas com a moeda que a Madrinha carregou da Capital até o deserto.', 'Laura came back to the Gullets with the coin the Godmother carried from the Capital to the desert.'));   // v24
     if (st.sala && st.sala.cisterna) notas.push(L('Laura achou a laje solta no quarto da Nymae e mandou Markus seguir a água.', 'Laura found the loose flagstone in the Nymae’s room and sent Markus to follow the water.'));
     if (st.escolhas.ordem === 'ordem') notas.push(L('Joseph derramou o vinho na areia por ordem da Lâmina.', 'Joseph poured his wine into the sand on the Blade’s orders.'));
     else if (st.escolhas.vinho === 'prometer') notas.push(L('Laura prometeu beber com Joseph na volta do deserto.', 'Laura promised to drink with Joseph when they came back from the desert.'));
@@ -1222,7 +1348,7 @@ function decide(k) {
       T('Não tenho prova. Tenho o que vi.', 'I have no proof. I have what I saw.')],
     escolha: { id: 'noite' + k, pergunta: T('A lei', 'The law'), opcoes: (st) => [
       ...suspeitosDaNoite(st, k).map((q) => ({ id: 'x-' + q,
-        aviso: T('A coluna vai lembrar disso.', 'The column will remember that.'),
+        aviso: T('A coluna guarda o que viu.', 'The column keeps what it saw.'),
         txt: () => (q === 'lavadeira' ? T('Mandar executar a Nymae ao amanhecer.', 'Have the Nymae executed at dawn.')
           : T('Mandar executar ' + nomeDe(q) + ', ' + SUSPEITOS[q].papel + ', ao amanhecer.', 'Have ' + nomeDe(q) + ', the ' + enDe(SUSPEITOS[q].papel) + ', executed at dawn.')),
         efeito: (s) => {

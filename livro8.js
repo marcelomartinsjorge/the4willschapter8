@@ -461,7 +461,7 @@ function ligaNarr(p, url) {
 function setNext(on) { btnNext.disabled = !on; btnNext.classList.toggle('pulse', on); }
 function appendParas(list, cls = '') { const ps = paras(list); ps.forEach((t, k) => { txt.insertAdjacentHTML('beforeend', pHTML(t, 'novo ' + cls)); txt.lastElementChild.style.animationDelay = (k * .35) + 's'; }); if (ps.some((t) => t.includes('⟦'))) later(() => { if (A.ctx && A.on) A.ouro(.04); }, 1500); }
 const riscada = (o) => !!(o.riscavel && o.se && !o.se(st));
-const optHTML = (cid) => (o, k) => `<button class="opt ${o.silencio ? 'sil' : ''} ${nervosa(o, cid) || o.tremida ? 'nervosa' : ''} ${riscada(o) ? 'riscada' : ''}" data-id="${o.id}" ${riscada(o) ? 'disabled aria-disabled="true"' : ''}><span class="k">${riscada(o) ? '–' : k + 1}</span>${o.silencio ? `<em>${U('silencio')}</em>` : `<span class="rot">${planta(esc(rotulo(o, cid)))}</span>`}${riscada(o) && U('coracaoNao') ? `<small class="porque">${U('coracaoNao')}</small>` : ''}</button>`;
+const optHTML = (cid) => (o, k) => `<button class="opt ${o.silencio ? 'sil' : ''} ${nervosa(o, cid) || o.tremida ? 'nervosa' : ''} ${riscada(o) ? 'riscada' : ''}" data-id="${o.id}" ${riscada(o) ? 'disabled aria-disabled="true"' : ''}><span class="k">${riscada(o) ? '–' : k + 1}</span>${o.silencio ? `<em>${U('silencio')}</em>` : `<span class="rot">${planta(esc(rotulo(o, cid)))}</span>`}${riscada(o) && (o.porque || U('coracaoNao')) ? `<small class="porque">${o.porque ? esc(tr(o.porque)) : U('coracaoNao')}</small>` : ''}</button>`;
 const opcoesVis = (lista) => lista.filter((o) => !o.se || o.se(st));
 // numeração só entre as que se pode escolher; as riscadas vêm por último
 const opcoesEscolha = (lista) => { const v = opcoesVis(lista), r = lista.filter(riscada); return { v, r }; };

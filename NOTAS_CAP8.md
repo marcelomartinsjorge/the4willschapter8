@@ -392,3 +392,11 @@ Documento: `claude/CAP8_AUDITORIA_DIALOGOS_HUD_E_JOGOS.md` (Passagem 3, com toda
 
 ## v23
 - Botão do fim do capítulo agora leva ao Cap. IX: `proximo.url` = https://marcelomartinsjorge.github.io/the4willschapter9/ (mesma aba). Texto: "Capítulo IX · Aheryn →" / "Chapter IX · Aheryn →".
+
+## v24 · interatividade v8 (14/12/2026)
+- Aplicado o Prompt Mestre de Interatividade v8: rota A de 49% para 67%, rota B de 48% para 65% (script v8, por rota).
+- Avisos na voz da Laura (D37: "guarda"; "conta" só na mãe); nenhuma fórmula "vai lembrar disso".
+- Escolhas novas: a02c (porta), b01 (lembrar, P107), b03 (canção), c9 (servo), d01 (poço), d03b (onde ele caiu), d05p (o pão do Ansel), d05b (a frase ao pai), d06 (pedir), e04 (tigela), e04b (dedução, P109), f01a/f05m (a moeda), f04 (a ordem), f13 (a tigela do fim).
+- Lido do IV: titulo (D42: b03 e e03), dentro (b01 e d05b), sinalSimon (d05). Do VII: usouSimon (d05, dedução).
+- Telas novas: d03b, d05p, d05q, f01c, f05m. Motor: opção travada com motivo próprio (porque).
+- Textos novos, todos em PT e EN: CAP8_INTERATIVIDADE_v8_APLICADO.md (Projeto).
