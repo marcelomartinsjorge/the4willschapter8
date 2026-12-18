@@ -1164,7 +1164,10 @@ window.LIVRO = {
     inocentes: (st.inocentes || []).slice(), mortos: (st.mortos || []).slice(), ladrao: !!st.f.ladraoMorto, moral: moral(st),
     fugiu: fugiu(st), desmascarou: fugiu(st) ? 'cedo' : (st.f.desmascarou || null), rota: rotaA(st) ? 'A' : 'B',
     joseph: josephVeio(st) ? 'morreu' : 'ficou', ansel: anselVivo(st), presagio: !!(st.chao && st.chao.acertos >= 6), vigia: st.escolhas.vigia || null,
-    roda: (st.roda && st.roda.voltas) || 0, deduziu: !!st.f.deduziu, moeda: st.escolhas.moeda8 || null, pao: st.escolhas.pao8 || null, tigela: st.escolhas.tigela8 || null, joseph8: st.escolhas.joseph || null,   // v24 kronk: st.duelo || null, maior: st.maior || null,
+    roda: (st.roda && st.roda.voltas) || 0, deduziu: !!st.f.deduziu, moeda: st.escolhas.moeda8 || null, pao: st.escolhas.pao8 || null, tigela: st.escolhas.tigela8 || null, joseph8: st.escolhas.joseph || null,   // v24
+    kronk: st.duelo || null, maior: st.maior || null,   // (v25: voltam a ser gravados; na v24 ficaram dentro do comentário)
+    consorte: consorte(), faixa: faixaMoral(st),   // v25 · para o Cap. XI
+    inocentesNomes: (st.inocentes || []).map((id) => { const pt = id === 'lavadeira' ? 'A Nymae' : nomeDe(id); return { id, pt, en: id === 'lavadeira' ? 'The Nymae' : (window.LIVRO_EN[pt] || pt) }; }),   // v25
     aubert: st.escolhas.aubert || null, tons: (st.tons || []).slice(), chao: st.chao ? { resposta: st.chao.resposta || null, ouvidas: st.chao.ouvidas || 0 } : null, rodaLembrou: st.roda ? (st.roda.voltas >= 12 ? 'tudo' : 'cortou') : null,   // v21
     sobreviventes: sobreviventes(st), comeu: true, pontos: st.pontos || null, escolhas: st.escolhas,
   }),

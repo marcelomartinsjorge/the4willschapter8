@@ -400,3 +400,8 @@ Documento: `claude/CAP8_AUDITORIA_DIALOGOS_HUD_E_JOGOS.md` (Passagem 3, com toda
 - Lido do IV: titulo (D42: b03 e e03), dentro (b01 e d05b), sinalSimon (d05). Do VII: usouSimon (d05, dedução).
 - Telas novas: d03b, d05p, d05q, f01c, f05m. Motor: opção travada com motivo próprio (porque).
 - Textos novos, todos em PT e EN: CAP8_INTERATIVIDADE_v8_APLICADO.md (Projeto).
+
+## v25 · variáveis para o Cap. XI
+- `estadoFinal` passa a gravar `consorte` ('markus'/'justine'/null), `faixa` ('alta'/'media'/'baixa') e `inocentesNomes` ([{id, pt, en}]; lavadeira = "A Nymae"/"The Nymae").
+- Correção: na v24 um comentário `//` engoliu `kronk` e `maior` no `estadoFinal`. Voltam a ser gravados.
+- Nenhum texto mudou.
