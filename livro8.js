@@ -183,7 +183,7 @@ function mudaPeso(d) {
 const ASSUNTO = { 'a01-prato': .68, 'a02-beijo': .55, 'a02-capela': .5, 'a02-lado': .51, 'a02-porta': .48, 'a02-saida': .56, 'a03-corredor': .5, 'a03-dolores': .7, 'a03-maos': .46, 'a04-aubert': .53, 'a04-caderno': .5, 'a05-deixar': .56, 'a05-levar': .52, 'a05-markus': .55,
   'a06-laje': .3, 'a06-templo': .6, 'a07-portao': .68, 'b01-brinde': .54, 'b01-panela': .44, 'b01-recusa': .5, 'b01-sozinho': .62, 'b02-lavadeira': .64, 'b03-borda': .68, 'b03-laura': .77, 'c-cai': .66, 'c-cozinha': .5, 'c-dia': .68, 'c-estrebaria': .62, 'c-feridos': .68, 'c-forja': .56, 'c-noite': .74, capa: .63,
   'd01-goelas': .76, 'd02-noite': .74, 'd03-chao': .74, 'd04-roda': .56, 'd05-pai': .62, 'd05-tumulo': .7, 'd06-ficar': .72, 'd06-ir': .6, 'd06-joseph': .7, 'd07-batedores': .62, 'e01-fogos': .56, 'e02-chao': .62, 'e03-cancao': .5, 'e03-mao-solta': .5, 'e03-varr': .6, 'e03b-terceira': .62, 'e04-tenda': .5, 'e05-fila': .3,
-  'f-bronze': .62, 'f-carga': .58, 'f-conta': .62, 'f-depois': .32, 'f-eclipse': .66, 'f-eclipse-luta': .5, 'f-kronk': .54, 'f-linha': .48, 'f-maior': .5, 'f-onda': .68, 'f-pira': .62, 'f-recuo': .66, 'f-rosto': .5, 'f-varr': .66, 'f01a-moeda': .33, 'f05-chicote': .68, 'f05-desvia': .5, 'f07-eclipse': .5, 'f07-kronk-caido': .68, 'f13-joseph': .5, 'f13-posto': .58 };
+  'f07-alto': .55, 'f-bronze': .62, 'f-carga': .58, 'f-conta': .62, 'f-depois': .32, 'f-eclipse': .66, 'f-eclipse-luta': .5, 'f-kronk': .54, 'f-linha': .48, 'f-maior': .5, 'f-onda': .68, 'f-pira': .62, 'f-recuo': .66, 'f-rosto': .5, 'f-varr': .66, 'f01a-moeda': .33, 'f05-chicote': .68, 'f05-desvia': .5, 'f07-eclipse': .5, 'f07-kronk-caido': .68, 'f13-joseph': .5, 'f13-posto': .58 };
 function focoCel(f) {
   const n = String(f.video || f.clip || f.img || '').split('/').pop().replace(/\..*$/, ''), c = ASSUNTO[n], y = String(f.foco || '50% 40%').split(' ')[1] || '40%';
   if (c == null) return [f.foco || '50% 40%', f.foco || '50% 40%'];
@@ -676,6 +676,7 @@ function mostraNumeral(p) { if (!p.numeral) return; document.querySelectorAll('.
 function renderMinijogo(p) {
   const tipo = p.minijogo, done = st.feitos['mg:' + p.id];
   if (done) { appendParas(typeof p.depois === 'function' ? p.depois(st) : p.depois); mostraNumeral(p); return true; }
+  if (tipo === 'erguer' && window.JOGOS8.pegaVid && !window.__JOGO_BOT) window.JOGOS8.pegaVid(vsrc(VID_ESPADA));   // (v28) o vídeo já desce enquanto ela fala
   const dica = typeof U('dica')[tipo] === 'function' ? U('dica')[tipo](st) : U('dica')[tipo];
   box.innerHTML = `<p class="eyebrow">${U('momento')}</p><button class="opt jogar" id="mgGo"><span class="k">▶</span>${U('mg')[tipo]}</button><p class="dica">${dica}</p>`;
   $('#mgGo').onclick = () => { box.innerHTML = ''; MG[tipo](p).then(() => {
@@ -701,6 +702,7 @@ const pegaBpm = (r) => { if (r && Number.isFinite(r.bpm)) { st.bpm = r.bpm; Cora
 const tx = (x) => (typeof x === 'function' ? x(st) : x);
 // (v16) o que a Laura fez no capítulo pesa no duelo
 const bonusDuelo = () => ({ espada: st.escolhas.espada || null, comer: st.escolhas.promessaMae === 'comer', agua: !!(st.f && st.f.guardou), pai: st.escolhas.pai === 'visitar', leu: !!(st.f && st.f.desmascarou === 'certo') });
+const VID_ESPADA = 'assets/video/f07-espada.mp4';
 const MG = {
   // ---------- Ler o corpo: um suspeito por noite, quatro olhares em seis lugares
   ler(p) {
@@ -744,10 +746,10 @@ const MG = {
   },
   erguer(p) {
     const o = abreOverlay('j8 erguer');
-    // (v21) sem jogo: o braço sobe até onde o duelo deixou
+    // (v28) o jogador ergue com a mão; o que sobrou do duelo diz quanto a espada pesa
     const vd = st.duelo && Number.isFinite(st.duelo.vida) ? st.duelo.vida : 70;
     if (A.ctx) A.cala(true);
-    return window.JOGOS8.erguer(o, { lang: LANG, A, img: tx(p.fundo).img, alvo: vd >= 55 ? 1 : .6, cede: vd < 25 }).then((r) => { st.erguer = r; salvar(); fechaOverlay(); });
+    return window.JOGOS8.erguer(o, { lang: LANG, A, img: tx(p.fundo).img, alvo: vd >= 55 ? 1 : .6, cede: vd < 25, vida: vd, video: vsrc(VID_ESPADA) }).then((r) => { st.erguer = r; salvar(); fechaOverlay(); });
   },
   conta(p) {
     const o = abreOverlay('j8 conta'), D = window.LIVRO_DADOS;

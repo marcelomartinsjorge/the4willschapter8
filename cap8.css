@@ -362,3 +362,26 @@ body.fx-sol::before { background: radial-gradient(ellipse at 70% 18%, rgba(255,2
   :root #mg.duelo8 .d8-b { flex: 1 1 44%; min-height: 96px; font-size: 16px; padding: 10px 6px; }
   :root .d8-rin { max-width: 760px; } :root .d8-rin h2 { font-size: 22px; margin: 0 0 6px; } :root .d8-rin .eyebrow { margin: 0; } :root .d8-rin ul { margin: 0 0 8px; } :root .d8-rin li { padding: 5px 0; grid-template-columns: 110px 1fr; } :root .d8-rin li span { font-size: 15px; line-height: 1.25; } :root .d8-rin .cta { padding: 11px 26px; }
 }
+
+/* ---------- v28 · Erguer a espada com a mão */
+.j8-ev { touch-action: none; cursor: grab; user-select: none; -webkit-user-select: none; background: #060403; overflow: hidden; } .j8-ev:active { cursor: grabbing; }
+.ev-q { position: absolute; inset: 0; overflow: hidden; background-size: cover; background-position: 40% 50%; }
+.ev-q video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; display: block; pointer-events: none; }
+.ev-luz, .ev-preto { position: absolute; inset: 0; pointer-events: none; opacity: 0; } .ev-luz { background: #050304; } .ev-preto { background: #000; z-index: 5; }
+.j8-ev .j8-top { z-index: 2; pointer-events: none; } .j8-ev .j8-dica { color: var(--gold-hot); font-size: 13px; }
+.ev-seta { position: absolute; left: 50%; bottom: 20vh; width: 34px; height: 60px; margin-left: -17px; pointer-events: none; opacity: .95; transition: opacity .5s; animation: evsobe 1.5s ease-in-out infinite; z-index: 2; }
+.ev-seta i { display: block; width: 22px; height: 22px; margin: 4px auto -6px; border-left: 3px solid var(--gold-hot); border-top: 3px solid var(--gold-hot); transform: rotate(45deg); filter: drop-shadow(0 2px 4px #000); }
+@keyframes evsobe { 0% { transform: translateY(18px); } 60%, 100% { transform: translateY(-16px); } }
+@keyframes evdesce { 0% { transform: translateY(-16px) rotate(180deg); } 60%, 100% { transform: translateY(18px) rotate(180deg); } }
+.j8-ev.ev-ja .ev-seta { opacity: 0; } .j8-ev[data-fase="alto"] .ev-seta { opacity: .95; animation-name: evdesce; }
+.j8-ev .j8-top { transition: opacity .8s; } .j8-ev.ev-ja .j8-top { opacity: 0; }   /* o sol precisa do alto da tela */
+.j8-ev > .j8-dica { position: absolute; left: 16px; right: 16px; bottom: 3.4vh; text-align: center; z-index: 2; pointer-events: none; text-shadow: 0 1px 6px #000, 0 0 2px #000; transition: opacity .5s; }
+.j8-ev::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 22vh; background: linear-gradient(transparent, rgba(6,4,3,.78)); pointer-events: none; z-index: 1; }
+.j8-ev .j8-linha { z-index: 2; } .j8-ev .j8-linha p { background: none; text-shadow: 0 1px 8px #000, 0 0 3px #000; }
+@media (orientation: portrait) and (max-width: 900px) {
+  .ev-q { top: 12%; bottom: 34%; background-position: 54% 50%; } .ev-q video { object-position: 54% 50%; }
+  .ev-q { -webkit-mask-image: linear-gradient(transparent 1%, #000 11%, #000 82%, transparent 99%); mask-image: linear-gradient(transparent 1%, #000 11%, #000 82%, transparent 99%); }
+  .ev-seta { bottom: 13vh; } .j8-ev .j8-linha { bottom: 25vh; } .j8-ev > .j8-dica { bottom: 7vh; font-size: 14px; }
+}
+@media (max-height: 480px) and (orientation: landscape) { .ev-seta { bottom: 27vh; } .j8-ev .j8-linha { bottom: 11vh; } }
+@media (prefers-reduced-motion: reduce) { .ev-seta { animation: none; } .j8-ev[data-fase="alto"] .ev-seta { transform: rotate(180deg); } }

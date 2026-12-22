@@ -418,3 +418,14 @@ Documento: `claude/CAP8_AUDITORIA_DIALOGOS_HUD_E_JOGOS.md` (Passagem 3, com toda
 - A imagem do prato (a01) fica como está, por decisão dele.
 - Contar o chão: a instrução passou a pedir quantas batidas são, para combinar com a pergunta.
 - `?teste=1` agora só abre a gaveta de atalhos. O jogo é o mesmo dos leitores. Não há mais troca de texto (`__TROCA8` saiu).
+
+## v28 · Erguer a espada com a mão (22/12/2026)
+- Vídeo do Marcelo em `assets/video/f07-espada.mp4` (e `m/`), refeito para ser arrastado: 228 quadros a 24 por segundo. 0–63 é a subida da lâmina em câmera lenta (os múltiplos de 3 são quadros originais); 64–227 é o resto. Um quadro-chave a cada 4 até o 140. **Não recodificar com o vid.sh comum:** o arrasto engasga.
+- Gesto: arrastar para cima (ou ↑). No alto, para baixo (ou ↓). Os outros jogos usam segurar e tocar, por isso não é segurar.
+- A vida que sobrou no duelo pesa: 55+ sobe com uns 4 arrastos; 25–54, uns 6; abaixo de 25, uns 7, e o braço cede no alto. Sem derrota. Sem toque nenhum, o escuro fecha em 20 s.
+- `st.erguer` guarda `altura`, `pico` (as faixas da f07b não mudaram) e `golpe` (se ela tentou golpear).
+- Sem o vídeo, ou nos robôs, vale a cena antiga (`erguerCena`).
+- `f07-alto.jpg`: quadro do vídeo, fundo logo depois do jogo. Antes a página voltava para o dia claro.
+
+## v29 (22/12/2026)
+- f07, depois do jogo: "Olho para cima. O sol está preto, com fogo em volta. Eclipse." (aprovado). A v28 não foi publicada; a v29 traz as duas.

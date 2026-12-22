@@ -4,7 +4,7 @@
    sala   — O quarto dela (o templo, Parte I): tocar no que olhar; a laje solta abre a cisterna
    roda   — Girar a roda do poço (Parte IV): segurar para girar; o rangido que o Simon conhecia
    chao   — Ouvir o chão (Parte V): tocar junto com três batidas e um silêncio, no meio do vento
-   erguer — Erguer a espada (Parte VI): segurar; o sol é comido antes de a espada chegar lá
+   erguer — Erguer a espada (Parte VI): arrastar para cima; o vídeo anda na mão, e o sol some no mesmo movimento
    conta  — Contar os vivos (Parte VI): segurar para andar entre eles; contar duas vezes
    API: window.JOGOS8.<nome>(root, opts) → Promise<resultado>
    ========================================================================== */
@@ -325,7 +325,104 @@ function chao(root, o) {
 }
 
 /* ------------------------------------------------------------------ ERGUER A ESPADA */
-function erguer(root, o) {
+/* (v28) O jogador ergue a espada com a mão: arrastar para cima move o vídeo quadro a quadro, e o sol some no mesmo
+   movimento. O duelo cobra aqui: quem saiu ferido puxa mais vezes. Não há derrota. No alto, ele puxa para baixo para
+   golpear, e o escuro chega antes do golpe. Sem vídeo, fica a cena antiga (erguerCena).
+   O vídeo: quadros 0–63 = a subida da lâmina em câmera lenta (só os múltiplos de 3 são quadros originais); 64–227 = o resto. */
+const FPS8 = 24, Q_ALTO = 128, Q_FIM = 226, Q_LENTO = 63;
+const guardaVid = {};
+const pegaVid = (src) => (guardaVid[src] = guardaVid[src] || fetch(src).then((r) => (r.ok ? r.blob() : null)).then((b) => (b ? URL.createObjectURL(b) : null)).catch(() => null));
+const alturaDe = (q) => (q < .22 ? q / .22 * 40 : q < .72 ? 40 + (q - .22) / .5 * 35 : 75 + (q - .72) / .28 * 25);   // o braço, em texto: baixa, no ombro, no alto
+async function erguer(root, o) {
+  if (BOT() || !o.video) return erguerCena(root, o);
+  const S = palco(root, 'j8-erguer j8-ev', L(o, 'Erguer a espada', 'Raise the sword'), '');
+  S.cv.remove();
+  S.p.insertAdjacentHTML('afterbegin', `<div class="ev-q"><video muted playsinline preload="auto"></video></div><div class="ev-luz"></div>`);
+  S.p.insertAdjacentHTML('beforeend', '<div class="ev-seta" aria-hidden="true"><i></i><i></i></div><div class="ev-preto"></div>');
+  const v = S.p.querySelector('video'), quadro = S.p.querySelector('.ev-q'), luz = S.p.querySelector('.ev-luz'), preto = S.p.querySelector('.ev-preto'), seta = S.p.querySelector('.ev-seta'), dica = S.p.querySelector('.j8-dica');
+  S.p.appendChild(dica);   // a instrução fica embaixo, perto do dedo
+  v.muted = true; if (o.img) quadro.style.backgroundImage = `url('${o.img}')`;
+  const pronto = await Promise.race([
+    pegaVid(o.video).then((u) => u && new Promise((r) => { v.onloadeddata = () => r(true); v.onerror = () => r(false); v.src = u; v.load(); })),
+    new Promise((r) => setTimeout(() => r(false), 15000)),
+  ]);
+  if (!pronto) return erguerCena(root, o);
+  try { await v.play(); } catch (e) { /* sem play, o seek ainda desenha */ }
+  v.pause();
+  return new Promise((resolve) => {
+    const vida = o.vida == null ? 70 : o.vida, CEDE = vida < 25;
+    const GANHO = vida >= 55 ? .62 : vida >= 25 ? .44 : .36;       // quanto sobe um arrasto do tamanho da tela
+    const CAI = vida >= 55 ? .022 : vida >= 25 ? .04 : .05;        // o peso, quando ninguém puxa
+    const TEMPO = 20, TOQUE = matchMedia('(pointer: coarse)').matches;
+    let alvo = 0, pos = 0, max = 0, vel = 0, fase = 'sobe', tFase = 0, puxou = false, y0 = null, desce = 0, batT = 0, last = null, t = 0, qAtual = -1, fim = false, teclaT = 0, golpe = false;
+    const diz = (s) => { if (dica.textContent !== s) dica.textContent = s; };
+    const SOBE = TOQUE ? L(o, 'Arraste para cima.', 'Drag upward.') : L(o, 'Arraste para cima, ou aperte ↑ mais de uma vez.', 'Drag upward, or press ↑ more than once.');
+    const BAIXA = TOQUE ? L(o, 'Agora, para baixo.', 'Now, down.') : L(o, 'Agora, para baixo, com o mouse ou com ↓.', 'Now, down, with the mouse or with ↓.');
+    diz(SOBE);
+    const muda = (f) => { fase = f; tFase = 0; S.p.dataset.fase = f; }; muda('sobe');
+    const puxa = (d) => {                                          // d: fração da altura da tela, para cima
+      if (fim) return;
+      if (fase === 'sobe' && d > 0) { if (!puxou) { puxou = true; S.p.classList.add('ev-ja'); } alvo = Math.min(1, alvo + d * GANHO * (1 - .3 * Math.sin(Math.PI * pos))); }
+      else if (fase === 'alto' && tFase > .35) { desce = d < 0 ? desce - d : Math.max(0, desce - d); if (desce > .07) corta(true); }
+    };
+    const down = (e) => { if (e.target.closest('button')) return; e.preventDefault(); y0 = e.clientY; desce = 0; try { S.p.setPointerCapture(e.pointerId); } catch (x) {} };
+    const move = (e) => { if (y0 == null) return; const h = S.p.clientHeight || innerHeight; puxa((y0 - e.clientY) / h); y0 = e.clientY; };
+    const up = () => { y0 = null; };
+    const kd = (e) => {
+      const cima = e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W', baixo = e.key === 'ArrowDown' || e.key === 's' || e.key === 'S', acao = e.key === ' ' || e.key === 'Enter';
+      if (!cima && !baixo && !acao) return; e.preventDefault(); if (e.repeat) return;
+      if (fase === 'sobe' && (cima || acao)) teclaT = .3; else if (fase === 'alto' && (baixo || acao)) puxa(-.1);
+    };
+    const menu = (e) => e.preventDefault();
+    S.p.addEventListener('pointerdown', down); S.p.addEventListener('pointermove', move); addEventListener('pointerup', up); addEventListener('pointercancel', up); addEventListener('keydown', kd); S.p.addEventListener('contextmenu', menu);
+    const vis = () => { if (document.hidden) v.pause(); else if (fase === 'alto' && !fim) v.play().catch(() => {}); };
+    document.addEventListener('visibilitychange', vis);
+    const solta = () => { S.p.removeEventListener('pointerdown', down); S.p.removeEventListener('pointermove', move); removeEventListener('pointerup', up); removeEventListener('pointercancel', up); removeEventListener('keydown', kd); S.p.removeEventListener('contextmenu', menu); document.removeEventListener('visibilitychange', vis); };
+    // o escuro fecha: depressa quando ela tenta golpear, devagar quando o sol se fecha sozinho
+    const corta = (g) => {
+      if (fim) return; fim = true; golpe = !!g; solta(); diz(''); S.linha.innerHTML = '';
+      const ms = g ? 160 : 1300; if (g) sfx(o, 'golpe-ar', .5);
+      preto.style.transition = `opacity ${ms}ms ${g ? 'ease-in' : 'ease'}`; preto.style.opacity = 1;
+      setTimeout(() => { v.pause(); resolve({ altura: Math.round(alturaDe(pos)), pico: Math.round(alturaDe(max)), golpe }); v.removeAttribute('src'); v.load(); }, ms + 650);
+    };
+    const poe = (q, exato) => {                                    // parado, a lâmina fica num quadro original
+      q = Math.round(q); if (exato && q < Q_LENTO) q = Math.round(q / 3) * 3;
+      if (q === qAtual || v.seeking) return; qAtual = q; v.currentTime = (q + .5) / FPS8;
+    };
+    const loop = (now) => {
+      if (fim) return;
+      const dt = last == null ? 0 : Math.min(.05, (now - last) / 1000); last = now; t += dt; tFase += dt;
+      if (fase === 'sobe') {
+        if (teclaT > 0) { teclaT -= dt; puxa(dt * .95); }
+        const antes = pos;
+        pos += (alvo - pos) * Math.min(1, dt * 7);                 // o braço vem atrás da mão
+        if (y0 == null && teclaT <= 0) { alvo = Math.max(0, max - .12, alvo - CAI * dt); }
+        max = Math.max(max, pos); vel = Math.abs(pos - antes) / Math.max(dt, .001);
+        poe(pos * Q_ALTO, vel < .06);
+        if (pos > .985) { pos = max = 1; muda(CEDE ? 'cede' : 'alto'); if (fase === 'alto') { diz(BAIXA); v.currentTime = Q_ALTO / FPS8; v.playbackRate = .8; v.play().catch(() => {}); } else diz(''); }
+        else if (t > TEMPO) corta(false);
+      } else if (fase === 'alto') {
+        if (v.currentTime * FPS8 >= Q_FIM - 1) { v.pause(); }
+        if (tFase > 8) corta(false);
+      } else if (fase === 'cede') {                                // o braço não aguenta: a ponta desce enquanto o escuro fecha
+        pos = 1 - .9 * Math.min(1, Math.max(0, tFase - .7) / 1.7) ** 1.6; poe(pos * Q_ALTO, false);
+        if (tFase > 1.5) corta2();
+      }
+      // o coração, o tremor e a luz
+      batT -= dt; if (batT <= 0) { batT = 60 / (88 + pos * 62); if (o.A && o.A.batida) o.A.batida(.4 + pos * .5); quadro.animate && quadro.animate([{ transform: 'scale(1)' }, { transform: `scale(${1 + .004 + pos * .006})` }, { transform: 'scale(1)' }], { duration: 320 }); }
+      const tr = (fase === 'sobe' ? .25 + pos * .75 : 1) * (vida >= 55 ? 1.1 : vida >= 25 ? 2 : 2.8); v.style.transform = `translate(${((Math.random() - .5) * tr).toFixed(2)}px,${((Math.random() - .5) * tr).toFixed(2)}px) scale(1.012)`;
+      luz.style.opacity = (Math.max(0, t - TEMPO + 5) / 5 * (fase === 'sobe' ? .75 : 0) + max * .12).toFixed(3);
+      S.linha.innerHTML !== '' || fase !== 'sobe' || (S.linha.innerHTML = `<p></p>`);
+      const linha = S.linha.firstElementChild, s = fase === 'sobe' && pos < .3 ? L(o, 'Ele respira de boca aberta.', 'He breathes through his open mouth.') : max > .6 && tFase < 5 ? L(o, 'A luz fica rala.', 'The light thins.') : '';
+      if (linha && linha.textContent !== s) { linha.textContent = s; linha.style.visibility = s ? '' : 'hidden'; }
+      requestAnimationFrame(loop);
+    };
+    let c2 = false; const corta2 = () => { if (c2) return; c2 = true; preto.style.transition = 'opacity 1100ms ease'; preto.style.opacity = 1; setTimeout(() => corta(false), 1100); };
+    requestAnimationFrame(loop);
+  });
+}
+/* a cena antiga: só quando o vídeo não carrega (e nos robôs de teste) */
+function erguerCena(root, o) {
   return new Promise(async (resolve) => {
     const S = palco(root, 'j8-erguer', L(o, 'Erguer a espada', 'Raise the sword'), '');
     // (v21) sem jogo: a espada sobe sozinha até onde o braço ainda deixa (o duelo cobra aqui), e o sol é comido antes
@@ -479,5 +576,5 @@ function conta(root, o) {
   });
 }
 
-window.JOGOS8 = { ler, sala, roda, chao, erguer, conta };
+window.JOGOS8 = { pegaVid, ler, sala, roda, chao, erguer, conta };
 })();

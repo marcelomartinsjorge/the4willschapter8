@@ -17,7 +17,7 @@
 window.LIVRO_EN = window.LIVRO_EN || {};
 const T = (pt, en) => { if (en != null) window.LIVRO_EN[pt] = en; return pt; };
 const se = (cond, t) => ({ se: cond, t });
-const VER = '?v=27';   // muda a cada entrega: o navegador não guarda imagem velha
+const VER = '?v=29';   // muda a cada entrega: o navegador não guarda imagem velha
 // (v26) no celular, a mesma imagem em 1280 px e WebP: um quarto do peso
 const LEVE = !!(window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
 const IMG = (n) => (LEVE ? 'assets/images/m/' + n + '.webp' : 'assets/images/' + n + '.jpg') + VER;
@@ -250,14 +250,14 @@ const SALA = {
 window.LIVRO_UI = {
   pt: { parte: 'Parte', prox: 'Próxima', fim: 'Encerrar o capítulo', voltar: '← Voltar', ouvir: 'Ouvir', cena: '▶ Ver a cena', pular: 'Pular ›', oque: 'O que Laura faz?', coracaoNao: 'O pulso não deixa.', decida: 'Decida', decidir: 'Decidir', escolheu: 'Você escolheu:', resp: 'Responder a', silencio: 'não responder', silencioR: 'Silêncio', momento: 'Momento de jogo', continuar: 'Continuar',
     mg: { ler: 'Ler o corpo', sala: 'O quarto dela', roda: 'Girar a roda', chao: 'Contar o chão', duelo: 'Ler a maça', erguer: 'Erguer a espada', maior: 'Ficar de pé', conta: 'Contar os vivos' },
-    dica: { ler: 'Seis olhares, para dividir entre todos.', sala: 'Toque no que quiser olhar.', roda: 'Segure para girar. Solte quando quiser.', chao: 'Ouça, compare e conte as batidas.', duelo: 'Leia o ombro e a maça. Aguente. Derrube.', erguer: 'Só olhe.', maior: 'Fique de pé e chame as rajadas.', conta: 'Toque em cada um.' },
+    dica: { ler: 'Seis olhares, para dividir entre todos.', sala: 'Toque no que quiser olhar.', roda: 'Segure para girar. Solte quando quiser.', chao: 'Ouça, compare e conte as batidas.', duelo: 'Leia o ombro e a maça. Aguente. Derrube.', erguer: 'Arraste a espada para cima.', maior: 'Fique de pé e chame as rajadas.', conta: 'Toque em cada um.' },
     coverEye: 'As Quatro Vontades · Capítulo VIII', coverLede: 'Vinte anos depois do Torneio, a Lâmina de Redom leva os melhores ao deserto.', coverGo: 'Começar', coverRestart: 'Começar de novo', coverCont: 'Continuar', coverHint: 'Use fones. Leia no seu tempo.', capN: 'Capítulo VIII',
     fimCap: 'Fim do Capítulo VIII', ficou: 'O que ficou', suas: 'Suas escolhas', reler: 'Reler o capítulo', confirm: 'Recomeçar o capítulo? O progresso deste capítulo se perde.', mesmo: (n) => `${n}% escolheram o mesmo`,
     pontos: 'Pontos do capítulo', jornada: 'Pontos da jornada', posicao: (p, n) => `${p}º de ${n} leitores`, semCap1: 'Jogue os capítulos anteriores neste navegador para somar a jornada.',
     pts: { caca: 'A caça', duelo: 'O duelo', maior: 'O Maior', vivos: 'Os que voltaram', antes: 'Capítulos anteriores' } },
   en: { parte: 'Part', prox: 'Next', fim: 'Close the chapter', voltar: '← Back', ouvir: 'Listen', cena: '▶ Watch the scene', pular: 'Skip ›', oque: 'What does Laura do?', coracaoNao: 'My pulse won’t let me.', decida: 'Decide', decidir: 'Decide', escolheu: 'You chose:', resp: 'Answer', silencio: 'say nothing', silencioR: 'Silence', momento: 'Moment of play', continuar: 'Continue',
     mg: { ler: 'Read the body', sala: 'Her room', roda: 'Turn the wheel', chao: 'Count the ground', duelo: 'Read the mace', erguer: 'Raise the sword', maior: 'Stay on my feet', conta: 'Count the living' },
-    dica: { ler: 'Six looks, shared among them all.', sala: 'Tap whatever you want to look at.', roda: 'Hold to turn. Let go when you want.', chao: 'Listen, compare, and count the beats.', duelo: 'Read the shoulder and the mace. Hold. Bring him down.', erguer: 'Just watch.', maior: 'Stay on your feet and call the volleys.', conta: 'Touch each one.' },
+    dica: { ler: 'Six looks, shared among them all.', sala: 'Tap whatever you want to look at.', roda: 'Hold to turn. Let go when you want.', chao: 'Listen, compare, and count the beats.', duelo: 'Read the shoulder and the mace. Hold. Bring him down.', erguer: 'Drag the sword upward.', maior: 'Stay on your feet and call the volleys.', conta: 'Touch each one.' },
     coverEye: 'The Four Wills · Chapter VIII', coverLede: 'Twenty years after the Tournament, Redom’s Blade takes the best to the Dry Mouth.', coverGo: 'Begin', coverRestart: 'Begin again', coverCont: 'Continue', coverHint: 'Use headphones. Read at your own pace.', capN: 'Chapter VIII',
     fimCap: 'End of Chapter VIII', ficou: 'What remained', suas: 'Your choices', reler: 'Read the chapter again', confirm: 'Restart the chapter? This chapter’s progress will be lost.', mesmo: (n) => `${n}% chose the same`,
     pontos: 'Chapter points', jornada: 'Journey points', posicao: (p, n) => `${p} of ${n} readers`, semCap1: 'Play the earlier chapters in this browser to add up the journey.',
@@ -1060,10 +1060,13 @@ window.LIVRO = {
         T('Ergo a espada, ainda olhando para ele.', 'I raise the sword, still looking at him.'), // N
       ],
       minijogo: 'erguer',
-      sonsDepois: [{ fx: 'eclipse', p: 0 }, { s: SFX('eclipse-total'), p: 0, v: .9 }, { fundo: { img: IMG('f07-eclipse'), alt: IMG('f-eclipse'), video: 'assets/video/f07-eclipse.mp4', kb: 'in', foco: '50% 40%', dim: .3 }, p: 1 }, { s: SFX('gritos-redom'), p: 3, v: .8 }],
+      sonsDepois: [{ fx: 'eclipse', p: 0 },
+        { se: (st) => !st.erguer || st.erguer.altura >= 75, fundo: { img: IMG('f07-alto'), foco: '50% 40%', dim: .4 }, p: 0 },   // (v28) o último quadro do vídeo do jogo
+        { se: (st) => !!st.erguer && st.erguer.altura < 75, fundo: { img: IMG('f07-kronk-caido'), alt: IMG('f-kronk'), foco: '50% 45%', dim: .8 }, p: 0 },   // a espada não chegou ao alto: a mesma cena, já no escuro
+        { s: SFX('eclipse-total'), p: 0, v: .9 }, { fundo: { img: IMG('f07-eclipse'), alt: IMG('f-eclipse'), video: 'assets/video/f07-eclipse.mp4', kb: 'in', foco: '50% 40%', dim: .3 }, p: 1 }, { s: SFX('gritos-redom'), p: 3, v: .8 }],
       depois: [
         T('O chão escurece, como se um dragão passasse por cima de nós, mas a sombra não passa.', 'The ground darkens, as if a dragon were passing over us, but the shadow doesn’t pass.'), // N
-        T('Olho para cima. Um pedaço preto entra pela borda do sol e vai fechando, e a luz fica rala. Eclipse.', 'I look up. A black piece comes in at the sun’s edge and keeps closing, and the light thins. An eclipse.'), // N
+        T('Olho para cima. O sol está preto, com fogo em volta. Eclipse.', 'I look up. The sun is black, with fire around it. An eclipse.'), // N
         T('Atrás de mim, Redom grita:', 'Behind me, Redom cries out:'), // N
         T('— Eclipse! Eclipse!', '— Eclipse! Eclipse!'), // N
       ] },
