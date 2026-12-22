@@ -405,3 +405,16 @@ Documento: `claude/CAP8_AUDITORIA_DIALOGOS_HUD_E_JOGOS.md` (Passagem 3, com toda
 - `estadoFinal` passa a gravar `consorte` ('markus'/'justine'/null), `faixa` ('alta'/'media'/'baixa') e `inocentesNomes` ([{id, pt, en}]; lavadeira = "A Nymae"/"The Nymae").
 - Correção: na v24 um comentário `//` engoliu `kronk` e `maior` no `estadoFinal`. Voltam a ser gravados.
 - Nenhum texto mudou.
+
+## v26 · celular, defeitos e modo de teste (22/12/2026)
+- Publicado para todos: B1 a B9 e M1 a M6 (ver CAP8_CLAREZA_E_MOBILE_v1_PROPOSTAS.md). Nenhum texto mudou.
+- `ASSUNTO` (livro8.js): onde está o assunto de cada imagem, de 0 a 1. Imagem nova precisa de uma entrada ali e de uma cópia em `assets/images/m/<nome>.webp` (1280 px); vídeo novo, de uma cópia em `assets/video/m/`.
+- `L06b.mp3` é a segunda metade da L06.
+- `?teste=1`: `teste8.js` troca os textos (C, N) e liga as regras novas (J) em jogos8.js, duelo8.js, capitulo8.js e livro8.js (`T8`). Salvamento `livro_cap08_teste`; não grava `aqv_estado` nem estatística.
+
+## v27 · propostas aprovadas (22/12/2026)
+- Marcelo aprovou tudo: C1 a C18, N1 a N6, J1 a J6 (ver CAP8_CLAREZA_E_MOBILE_v1_PROPOSTAS.md, no Projeto). Textos em capitulo8.js; regras em duelo8.js e jogos8.js. A v26 não foi publicada: a v27 traz as duas.
+- C3 aprovado: uma noite tranquila entre as duas noites de sabotagem, e dez dias desde a fuga da prisioneira.
+- A imagem do prato (a01) fica como está, por decisão dele.
+- Contar o chão: a instrução passou a pedir quantas batidas são, para combinar com a pergunta.
+- `?teste=1` agora só abre a gaveta de atalhos. O jogo é o mesmo dos leitores. Não há mais troca de texto (`__TROCA8` saiu).

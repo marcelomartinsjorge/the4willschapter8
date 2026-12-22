@@ -1,0 +1,6 @@
+/* gaveta do ?teste=1. Não é carregada sem ele */
+#t8 { position: fixed; left: 0; top: 46%; z-index: 300; font-family: var(--sans); }
+#t8b { padding: 4px 10px; font-size: 11px; background: #7a2a20; color: #fff; border: 0; border-radius: 0 8px 8px 0; opacity: .75; writing-mode: vertical-rl; padding: 10px 4px; }
+#t8m { position: absolute; left: 26px; top: -120px; width: 220px; padding: 8px; background: #0c1018; border: 1px solid #7a2a20; display: grid; gap: 6px; } #t8m[hidden] { display: none; }
+#t8m button { padding: 11px; text-align: left; background: #1a2030; color: #fff; border: 0; font-size: 14px; }
+#t8f { position: fixed; right: 6px; bottom: 6px; z-index: 300; font: 12px monospace; color: #9f9; background: rgba(0,0,0,.7); padding: 3px 6px; pointer-events: none; }

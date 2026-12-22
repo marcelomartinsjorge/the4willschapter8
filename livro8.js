@@ -14,8 +14,26 @@ const $ = (s, r = document) => r.querySelector(s);
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const IS_TOUCH = matchMedia('(pointer: coarse)').matches;
 const H264 = !!document.createElement('video').canPlayType('video/mp4; codecs="avc1.42E01E"');
-const vsrc = (u) => (H264 || !/\.mp4$/.test(u) ? u : u.replace(/\.mp4$/, '.webm'));
-const SAVE_KEY = 'livro_' + L.id;
+// (v26) app fora da tela: o relógio e os temporizadores congelam e continuam de onde pararam (trazido do Cap. IV, v13)
+(() => {
+  const real = performance.now.bind(performance), raf = window.requestAnimationFrame.bind(window), setT = window.setTimeout.bind(window), clrT = window.clearTimeout.bind(window), setI = window.setInterval.bind(window);
+  let fora = 0, desde = document.hidden ? real() : null, seq = 1e6; const vivos = new Map();
+  const agora = () => (desde != null ? desde : real()) - fora;
+  try { performance.now = agora; } catch (e) { return; }
+  window.requestAnimationFrame = (cb) => raf(() => cb(agora()));
+  const arma = (id, o) => { o.ini = real(); o.nat = setT(() => { vivos.delete(id); o.fn(...o.args); }, o.resta); };
+  window.setTimeout = (fn, ms, ...args) => { if (typeof fn !== 'function') return setT(fn, ms); const id = ++seq, o = { fn, args, resta: Math.max(0, +ms || 0), nat: null, ini: 0 }; vivos.set(id, o); if (desde == null) arma(id, o); return id; };
+  window.clearTimeout = (id) => { const o = vivos.get(id); if (o) { clrT(o.nat); vivos.delete(id); } else clrT(id); };
+  window.setInterval = (fn, ms, ...a) => setI(() => { if (desde == null) fn(...a); }, ms);
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) { if (desde == null) { desde = real(); vivos.forEach((o) => { clrT(o.nat); o.resta = Math.max(0, o.resta - (desde - o.ini)); }); } }
+    else if (desde != null) { fora += real() - desde; desde = null; vivos.forEach((o, id) => arma(id, o)); }
+  });
+})();
+const T8 = !!window.__TESTE8;   // ?teste=1: gaveta de atalhos, com salvamento à parte e sem estatística
+const vsrc0 = (u) => (H264 || !/\.mp4$/.test(u) ? u : u.replace(/\.mp4$/, '.webm'));
+const vsrc = (u) => vsrc0(IS_TOUCH ? u.replace('assets/video/', 'assets/video/m/') : u);   // (v26) 720p leve no celular
+const SAVE_KEY = 'livro_' + L.id + (T8 ? '_teste' : '');
 let LANG = 'en'; try { LANG = localStorage.getItem('livro_lang') || 'en'; } catch (e) {}
 const EN = window.LIVRO_EN || {};
 const tr = (t) => (LANG === 'en' && t != null ? (EN[t] != null ? EN[t] : t) : t);
@@ -161,6 +179,17 @@ function mudaPeso(d) {
 }
 
 // ---------------------------------------------------------------- fundos
+// (v26) onde está o assunto de cada imagem (0 = borda esquerda, 1 = direita). No celular só cabe uma parte da largura: o assunto vai para o meio.
+const ASSUNTO = { 'a01-prato': .68, 'a02-beijo': .55, 'a02-capela': .5, 'a02-lado': .51, 'a02-porta': .48, 'a02-saida': .56, 'a03-corredor': .5, 'a03-dolores': .7, 'a03-maos': .46, 'a04-aubert': .53, 'a04-caderno': .5, 'a05-deixar': .56, 'a05-levar': .52, 'a05-markus': .55,
+  'a06-laje': .3, 'a06-templo': .6, 'a07-portao': .68, 'b01-brinde': .54, 'b01-panela': .44, 'b01-recusa': .5, 'b01-sozinho': .62, 'b02-lavadeira': .64, 'b03-borda': .68, 'b03-laura': .77, 'c-cai': .66, 'c-cozinha': .5, 'c-dia': .68, 'c-estrebaria': .62, 'c-feridos': .68, 'c-forja': .56, 'c-noite': .74, capa: .63,
+  'd01-goelas': .76, 'd02-noite': .74, 'd03-chao': .74, 'd04-roda': .56, 'd05-pai': .62, 'd05-tumulo': .7, 'd06-ficar': .72, 'd06-ir': .6, 'd06-joseph': .7, 'd07-batedores': .62, 'e01-fogos': .56, 'e02-chao': .62, 'e03-cancao': .5, 'e03-mao-solta': .5, 'e03-varr': .6, 'e03b-terceira': .62, 'e04-tenda': .5, 'e05-fila': .3,
+  'f-bronze': .62, 'f-carga': .58, 'f-conta': .62, 'f-depois': .32, 'f-eclipse': .66, 'f-eclipse-luta': .5, 'f-kronk': .54, 'f-linha': .48, 'f-maior': .5, 'f-onda': .68, 'f-pira': .62, 'f-recuo': .66, 'f-rosto': .5, 'f-varr': .66, 'f01a-moeda': .33, 'f05-chicote': .68, 'f05-desvia': .5, 'f07-eclipse': .5, 'f07-kronk-caido': .68, 'f13-joseph': .5, 'f13-posto': .58 };
+function focoCel(f) {
+  const n = String(f.video || f.clip || f.img || '').split('/').pop().replace(/\..*$/, ''), c = ASSUNTO[n], y = String(f.foco || '50% 40%').split(' ')[1] || '40%';
+  if (c == null) return [f.foco || '50% 40%', f.foco || '50% 40%'];
+  const x = (fr) => (100 * clamp((c - fr / 2) / (1 - fr), 0, 1)).toFixed(1) + '% ' + y;   // fr = a fração da largura que cabe: em pé ~46%, deitado ~62%
+  return [x(.46), x(.62)];
+}
 const bgWrap = $('#bg');
 let bgKey = '';
 const resolveFundo = (p) => (st.fundoPag && st.fundoPag[p.id]) || (typeof p.fundo === 'function' ? p.fundo(st) : p.fundo);
@@ -172,7 +201,7 @@ function setFundo(f) {
   const layer = document.createElement('div');
   layer.className = 'bgl kb-' + (f.kb || 'in') + (f.tint ? ' tint-' + f.tint : '') + (f.retrato ? ' retrato' : '');
   layer.style.setProperty('--dim', f.dim != null ? f.dim : .5);
-  layer.style.setProperty('--foco', f.foco || '50% 40%');
+  layer.style.setProperty('--foco', f.foco || '50% 40%'); { const [fp, fd] = focoCel(f); layer.style.setProperty('--foco-r', fp); layer.style.setProperty('--foco-d', fd); }
   const src = f.img;
   if (f.retrato) { const b = document.createElement('div'); b.className = 'blur'; b.style.backgroundImage = `url("${src}")`; layer.appendChild(b); }
   if (f.video || f.clip) {
@@ -197,6 +226,17 @@ function setFundo(f) {
   setTimeout(() => olds.forEach((o) => o.remove()), 1600);
 }
 
+// (v26) enquanto um minijogo está aberto, o livro para: vídeo de fundo e partículas. E a tela do aparelho não apaga.
+const livroParado = () => document.body.classList.contains('mg-on');
+function pausaLivro(on) { bgWrap.querySelectorAll('video').forEach((v) => { if (on) v.pause(); else v.play().catch(() => {}); }); }
+let trava = null;
+async function acordada(on) { try { if (on && navigator.wakeLock && !document.hidden) trava = await navigator.wakeLock.request('screen'); else if (!on && trava) { const t = trava; trava = null; await t.release(); } } catch (e) {} }
+document.addEventListener('visibilitychange', () => {
+  if (A.ctx) (document.hidden ? A.ctx.suspend() : A.ctx.resume()).catch(() => {});
+  const cena = $('#cenaModal').classList.contains('show') ? $('#cenaV') : null;
+  if (document.hidden) { pausaLivro(true); if (cena) cena.pause(); } else { if (cena) cena.play().catch(() => {}); if (livroParado()) acordada(true); else pausaLivro(false); }
+});
+
 // ---------------------------------------------------------------- clima: poeira na luz, fagulhas de vela, poeira azul no laranjal
 const Clima = (() => {
   const cv = $('#fx'), cx = cv.getContext('2d'); let modo = null, alvo = 0, dens = 0, parts = [], t0 = performance.now();
@@ -213,6 +253,7 @@ const Clima = (() => {
   let last = performance.now();
   const loop = (now) => {
     const dt = Math.max(0, Math.min((now - last) / 1000, .05)); last = now;
+    if (livroParado()) { requestAnimationFrame(loop); return; }
     dens = Math.max(0, dens + (alvo - dens) * Math.min(1, dt * 1.5));
     cx.clearRect(0, 0, innerWidth, innerHeight);
     const pf = PERFIS[modo];
@@ -269,6 +310,7 @@ function toast(t) { const el = document.createElement('div'); el.className = 'to
 
 // ---------------------------------------------------------------- estatísticas (Supabase)
 function registrar(escolha, opcao) {
+  if (T8) return;
   fetch(`${SUPA.url}/rest/v1/livro_escolhas?on_conflict=sessao,capitulo,escolha`, {
     method: 'POST', headers: { apikey: SUPA.key, 'Content-Type': 'application/json', Prefer: 'resolution=ignore-duplicates,return=minimal' },
     body: JSON.stringify({ capitulo: L.id, escolha, opcao, sessao: st.sessao }),
@@ -286,7 +328,7 @@ const txt = $('#ptext'), box = $('#choices'), btnNext = $('#next'), btnPrev = $(
 // um parágrafo pode ser: 'texto', { se: st => bool, t: 'texto' } ou st => 'texto' | null
 const CONT = '\u0000CONT';
 const umPara = (p) => (typeof p === 'string' ? p : typeof p === 'function' ? p(st) : p && p.continuar ? CONT : (p && p.se && p.se(st) ? p.t : null));
-const paras = (list) => [].concat(list || []).map(umPara).flat(2).filter(Boolean).map((t) => (t === CONT ? t : tr(t)));
+const paras = (list) => [].concat(list || []).map(umPara).flat(2).filter(Boolean).map((t) => (t === CONT ? t : tr(t))).filter(Boolean);
 const itensCont = (p) => [].concat(typeof p.texto === 'function' ? [] : (p.texto || [])).filter((x) => x && x.continuar);
 const temContinuar = (p) => itensCont(p).length > 0;
 // (v21) ⟦palavra⟧: a ideia que a Nymae plantou no Cap. VII, em ouro. Só o jogador vê.
@@ -627,8 +669,8 @@ function verCena(src) {
 // ---------------------------------------------------------------- minijogos e momentos de jogo
 let overlay = $('#mg');
 function renovaOverlay() { const n = overlay.cloneNode(false); n.className = ''; n.innerHTML = ''; overlay.replaceWith(n); overlay = n; }
-function abreOverlay(cls) { renovaOverlay(); overlay.className = 'show ' + cls; document.body.classList.add('mg-on'); return overlay; }
-function fechaOverlay() { renovaOverlay(); document.body.classList.remove('mg-on'); }
+function abreOverlay(cls) { renovaOverlay(); overlay.className = 'show ' + cls; document.body.classList.add('mg-on'); pausaLivro(true); acordada(true); return overlay; }
+function fechaOverlay() { renovaOverlay(); document.body.classList.remove('mg-on'); pausaLivro(false); acordada(false); }
 // um número que fica no canto da tela depois do minijogo e apaga devagar (o 13 da final)
 function mostraNumeral(p) { if (!p.numeral) return; document.querySelectorAll('.numeral').forEach((n) => n.remove()); document.body.insertAdjacentHTML('beforeend', `<div class="numeral" aria-hidden="true">${esc(p.numeral)}</div>`); }
 function renderMinijogo(p) {
@@ -666,6 +708,7 @@ const MG = {
     const lista = D.suspeitosDaNoite(st, k).map((id) => {
       const s = D.SUSPEITOS[id], dela = id === D.ELA();
       const olhar = {}; Object.keys(s.olhar).forEach((kk) => { olhar[kk] = tr(dela ? D.OLHAR_DELA[kk] : s.olhar[kk]); });
+      const en8 = k === 2 && !dela && D.ENGANO8[id]; if (en8 && !((st.leituras || {})[id] || []).includes(en8[0])) olhar[en8[0]] = tr(en8[1]);
       return { id, nome: tr(s.nome), papel: tr(s.papel), img: s.img, olhar };
     });
     const rot = {}; Object.keys(D.OLHAR_ROTULO).forEach((kk) => { rot[kk] = tr(D.OLHAR_ROTULO[kk]); });
@@ -675,6 +718,7 @@ const MG = {
     return window.JOGOS8.ler(o, { lang: LANG, A, lista, rotulos: rot, max: 6, fundo: tx(p.fundo).img, ja: k === 2 ? (st.leituras || {}) : {}, tons, olharPorTom: porTom, tomTitulo: tr(D.TOM_TITULO) }).then((r) => {
       if (r.tom) { (st.tons = st.tons || [])[k] = r.tom; if (r.tom === 'baixa') Object.keys(r.olhares).forEach((id) => { if (r.olhares[id].includes('orelhas')) (st.orelhasLimpas = st.orelhasLimpas || {})[id] = true; }); }
       const lidos = Object.keys(r.olhares).filter((id) => r.olhares[id].length);
+      if (k === 2) lidos.forEach((id) => { const e = D.ENGANO8[id]; if (e && id !== D.ELA() && r.olhares[id].includes(e[0])) (st.engano8 = st.engano8 || {})[id] = true; });
       (st.lidoNoite = st.lidoNoite || [])[k] = lidos; st.leituras = st.leituras || {};
       lidos.forEach((id) => { st.leituras[id] = Array.from(new Set((st.leituras[id] || []).concat(r.olhares[id]))); });
       registrar('ler' + k, lidos.join('+') || 'ninguem'); salvar(); fechaOverlay();
@@ -718,7 +762,7 @@ const MG = {
   },
   _duelo(p) {
     const o = abreOverlay('duelo8');
-    return window.DUELO8.start(o, { lang: LANG, A, modo: 'kronk', bpm: st.base || 52, fundo: 'assets/images/duelo-fundo.jpg', bonus: bonusDuelo(),
+    return window.DUELO8.start(o, { lang: LANG, A, modo: 'kronk', bpm: st.base || 52, fundo: IS_TOUCH ? 'assets/images/m/duelo-fundo.webp' : 'assets/images/duelo-fundo.jpg', bonus: bonusDuelo(),
       aoLado: (((window.AQV_ANTES || {}).cap6 || {}).aoLado || []) }).then((r) => {
       st.duelo = r; st.base = 78; pegaBpm({ bpm: Math.max(78, r.bpmFinal || 80) }); registrar('duelo', r.rodeou ? 'rodeou' : 'reto'); salvar(); fechaOverlay();
     });
@@ -726,7 +770,7 @@ const MG = {
   maior(p) {
     const o = abreOverlay('duelo8 maior'), D = window.LIVRO_DADOS;
     const n = D.sobreviventes(st);
-    return window.DUELO8.start(o, { lang: LANG, A, modo: 'maior', bpm: Math.max(150, st.bpm || 150), fundo: 'assets/images/maior-fundo.jpg', bonus: bonusDuelo(),
+    return window.DUELO8.start(o, { lang: LANG, A, modo: 'maior', bpm: Math.max(150, st.bpm || 150), fundo: IS_TOUCH ? 'assets/images/m/maior-fundo.webp' : 'assets/images/maior-fundo.jpg', bonus: bonusDuelo(),
       rajadas: n >= 48 ? 3 : n >= 36 ? 4 : 5, ombro: !!(((window.AQV_ANTES || {}).cap3 || {}).correcoes >= 3), coragem: st.escolhas.prece === 'perdao' }).then((r) => {
       st.maior = r; st.base = 70; pegaBpm({ bpm: 96 }); registrar('maior', String(r.deslizes || 0)); salvar(); fechaOverlay();
     });
@@ -772,6 +816,7 @@ panel.addEventListener('touchend', (e) => {
 
 // ---------------------------------------------------------------- resumo final
 function guardaEstado() {
+  if (T8) return;   // o teste não mexe no que os outros capítulos leem
   try {
     const todos = JSON.parse(localStorage.getItem('aqv_estado') || '{}');
     todos.v = 1;
@@ -819,6 +864,7 @@ function calculaPontos() {
   return st.pontos;
 }
 async function enviaPontos(pt) {
+  if (T8) return null;
   const j = jogadorId(); if (!j) return null;
   const rpc = (cap, pontos, detalhes) => fetch(`${SUPA.url}/rest/v1/rpc/livro_salva_pontos`, {
     method: 'POST', headers: { apikey: SUPA.key, 'Content-Type': 'application/json' },

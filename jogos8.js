@@ -25,6 +25,7 @@ function segurar(el, onChange) {
   const up = () => set(false);
   const kd = (e) => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); set(true); } };
   const ku = (e) => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); set(false); } };
+  el.addEventListener('contextmenu', (e) => e.preventDefault());   // (v26) segurar o dedo não abre menu
   el.addEventListener('pointerdown', down); addEventListener('pointerup', up); addEventListener('pointercancel', up); addEventListener('keydown', kd); addEventListener('keyup', ku);
   return { get on() { return on; }, set, solta() { el.removeEventListener('pointerdown', down); removeEventListener('pointerup', up); removeEventListener('pointercancel', up); removeEventListener('keydown', kd); removeEventListener('keyup', ku); } };
 }
@@ -98,6 +99,7 @@ function ler(root, o) {
       $('.j8-papel').textContent = s.papel; $('.j8-nome').textContent = s.nome;
       const linhas = antes[s.id].filter((k) => !vistos[s.id].includes(k)).map((k) => `<p class="j8-antes"><b>${esc(rot[k] || k)}.</b> ${esc(s.olhar[k] || '')}</p>`)
         .concat(vistos[s.id].map((k) => `<p><b>${esc(rot[k] || k)}.</b> ${esc(s.olhar[k] || '')}</p>`));
+      requestAnimationFrame(() => { visto.scrollTop = visto.scrollHeight; });   // (v26) a última coisa vista fica à vista
       visto.innerHTML = linhas.join('') || `<p class="j8-vazio">${L(o, 'Ainda não olhei.', 'I haven’t looked yet.')}</p>`;
       root.querySelectorAll('.j8-ponto').forEach((b) => {
         const k = b.dataset.k, viu = vistos[s.id].includes(k) || antes[s.id].includes(k);
@@ -140,8 +142,9 @@ function sala(root, o) {
     const $ = (s) => root.querySelector(s), txt = $('.j8-sala-txt'), lev = $('.j8-levantar');
     // o palco tem a proporção da imagem (16:9): cobre a tela no paisagem, cabe inteiro no retrato; os pontos ficam colados no objeto
     const palco = $('.j8-sala-palco'), sala = $('.j8-sala');
+    // (v26) a imagem cabe inteira, e o texto tem lugar próprio: antes, no notebook, o texto cobria a laje
     const ajusta = () => { const w = sala.clientWidth, h = sala.clientHeight; if (!w || !h) return;
-      const s = (w / h < 1.2 ? Math.min : Math.max)(w / 16, h / 9);
+      const s = w / h < 1.2 ? Math.min(w / 16, h * .5 / 9) : h <= 480 ? Math.min(w * .62 / 16, (h - 16) / 9) : Math.min(w / 16, (h - 190) / 9);
       palco.style.width = (16 * s) + 'px'; palco.style.height = (9 * s) + 'px'; };
     ajusta(); requestAnimationFrame(ajusta); window.addEventListener('resize', ajusta);
     let cisterna = false; const vistos = [];
@@ -168,7 +171,36 @@ function roda(root, o) {
     let ang = 0, vel = 0, voltas = 0, meia = 0, parado = 0, comecou = false, fim = false, last = performance.now(), tranco = 0, baldeSoou = false;
     const h = segurar(S.p, () => {});
     const range = () => sfx(o, 'rangido-roda', .55, () => { o.A && o.A.tone && (o.A.tone(180, .45, 'sawtooth', .025, 0, .7), o.A.hiss(.4, 900, 4, .03)); });
+    // (v27) a roda é feita da madeira da própria foto
+    let mad = null, bgR = null;
+    if (img) {
+      const f = img.width / 1000, c = document.createElement('canvas'); c.width = 170; c.height = 150; c.getContext('2d').drawImage(img, 700 * f, 395 * f, 150 * f, 132 * f, 0, 0, 170, 150); mad = c;
+      bgR = document.createElement('canvas'); bgR.width = 1280; bgR.height = 720; const b = bgR.getContext('2d'); b.filter = 'blur(9px)'; b.drawImage(img, -20, -20, 1320, 760); b.filter = 'none';
+    }
+    const desenha8 = () => {
+      const cx = S.cx, X = 640, Y = 320, R = innerWidth < innerHeight ? 148 : 205, pat = cx.createPattern(mad, 'repeat'); fundo(cx, bgR, .5);
+      const prof = clamp(1 - voltas / CHEIO - (ang % 6.2832) / 6.2832 / CHEIO, 0, 1), vib = h.on ? Math.sin(performance.now() / 22) * tranco * 3 : 0;
+      const g0 = cx.createRadialGradient(X, 690, 30, X, 690, 330); g0.addColorStop(0, 'rgba(0,0,0,.95)'); g0.addColorStop(1, 'rgba(0,0,0,0)'); cx.fillStyle = g0; cx.fillRect(280, 480, 720, 240);
+      const rx = X + 62, by = 560 + prof * 190;   // a corda e o balde sobem do escuro do poço
+      cx.strokeStyle = '#3a2a1a'; cx.lineWidth = 11; cx.beginPath(); cx.moveTo(rx, Y); cx.quadraticCurveTo(rx + vib, (Y + by) / 2, rx, by); cx.stroke();
+      cx.strokeStyle = '#a5804f'; cx.lineWidth = 7; cx.setLineDash([11, 2]); cx.lineDashOffset = -ang * 62; cx.stroke(); cx.setLineDash([]);
+      cx.save(); cx.translate(rx, by); cx.fillStyle = pat; cx.beginPath(); cx.moveTo(-40, 0); cx.lineTo(40, 0); cx.lineTo(33, 66); cx.lineTo(-33, 66); cx.closePath(); cx.fill(); cx.fillStyle = 'rgba(0,0,0,.45)'; cx.fill(); cx.strokeStyle = '#241a12'; cx.lineWidth = 5; [14, 50].forEach((y) => { cx.beginPath(); cx.moveTo(-39, y); cx.lineTo(39, y); cx.stroke(); });
+      if (voltas >= CHEIO - 1) { cx.fillStyle = 'rgba(150,180,200,.55)'; cx.beginPath(); cx.ellipse(0, 3, 36, 6, 0, 0, 6.2832); cx.fill(); } cx.restore();
+      cx.save(); cx.translate(X + (h.on ? (Math.random() - .5) * tranco * 4 : 0), Y + (h.on ? (Math.random() - .5) * tranco * 3 : 0));
+      cx.shadowColor = 'rgba(0,0,0,.75)'; cx.shadowBlur = 26; cx.shadowOffsetY = 14; cx.rotate(ang); cx.fillStyle = pat;
+      for (let k = 0; k < 8; k++) { cx.save(); cx.rotate(k * Math.PI / 4); cx.beginPath(); cx.moveTo(20, -13); cx.lineTo(R - 14, -9); cx.lineTo(R - 14, 9); cx.lineTo(20, 13); cx.closePath(); cx.fill(); cx.restore(); }
+      cx.beginPath(); cx.arc(0, 0, R + 17, 0, 6.2832); cx.arc(0, 0, R - 17, 0, 6.2832, true); cx.fill();
+      cx.shadowColor = 'transparent';
+      cx.strokeStyle = 'rgba(18,10,5,.65)'; cx.lineWidth = 3; [R + 17, R - 17].forEach((q) => { cx.beginPath(); cx.arc(0, 0, q, 0, 6.2832); cx.stroke(); });
+      for (let k = 0; k < 8; k++) { const a = k * Math.PI / 4 + Math.PI / 8; cx.strokeStyle = 'rgba(18,10,5,.55)'; cx.lineWidth = 2; cx.beginPath(); cx.moveTo(Math.cos(a) * (R - 17), Math.sin(a) * (R - 17)); cx.lineTo(Math.cos(a) * (R + 17), Math.sin(a) * (R + 17)); cx.stroke(); cx.fillStyle = '#2b1f16'; cx.beginPath(); cx.arc(Math.cos(a - .39) * R, Math.sin(a - .39) * R, 5, 0, 6.2832); cx.fill(); }
+      cx.fillStyle = pat; cx.beginPath(); cx.arc(0, 0, 40, 0, 6.2832); cx.fill(); cx.strokeStyle = '#2b1f16'; cx.lineWidth = 7; cx.stroke();
+      cx.strokeStyle = '#3a2c20'; cx.lineWidth = 19; cx.lineCap = 'round'; cx.beginPath(); cx.moveTo(0, 0); cx.lineTo(R * .6, 0); cx.stroke();
+      cx.fillStyle = h.on ? '#c79a62' : '#9a744a'; cx.beginPath(); cx.arc(R * .6, 0, 21, 0, 6.2832); cx.fill(); cx.strokeStyle = 'rgba(25,14,8,.7)'; cx.lineWidth = 3; cx.stroke();
+      cx.restore();
+      const lz = cx.createLinearGradient(X - R, Y - R, X + R, Y + R); lz.addColorStop(0, 'rgba(255,190,120,.16)'); lz.addColorStop(.5, 'rgba(0,0,0,0)'); lz.addColorStop(1, 'rgba(0,0,0,.42)'); cx.fillStyle = lz; cx.beginPath(); cx.arc(X, Y, R + 18, 0, 6.2832); cx.fill();   // a luz não gira com a roda
+    };
     const desenha = () => {
+      if (mad) return desenha8();
       const cx = S.cx; fundo(cx, img, .55);
       const X = 640, Y = 300, R = 150;
       // corda e balde
@@ -223,12 +255,12 @@ function roda(root, o) {
    dá certeza, mas a noite anda (cada repetição custa um dos reforços da vigia). */
 function chao(root, o) {
   return new Promise(async (resolve) => {
-    const S = palco(root, 'j8-chao', L(o, 'O ouvido na areia', 'An ear to the sand'), L(o, 'Ouça e compare. Depois diga o que é.', 'Listen and compare. Then say what it is.'));
+    const S = palco(root, 'j8-chao', L(o, 'O ouvido na areia', 'An ear to the sand'), L(o, 'Ouça e compare. Depois diga quantas são.', 'Listen and compare. Then say how many.'));
     const img = await load(o.img), A = o.A;
     const RIT = {   // tempos das batidas dentro de um ciclo (s) e o tamanho do ciclo
-      cavalo: { b: [0, .14, .3, .42], c: 1.0, rot: L(o, 'Cavalo', 'Horse'), diz: L(o, 'Isto é cavalo. Quatro, tropeçando.', 'This is a horse. Four, stumbling.') },
-      homem: { b: [0, .5], c: 1.0, rot: L(o, 'Homem a pé', 'Men on foot'), diz: L(o, 'Isto é homem a pé. Dois, iguais.', 'This is men on foot. Two, even.') },
-      outro: { b: [0, .62, 1.24], c: 2.48, rot: L(o, 'Outra coisa', 'Something else') },
+      cavalo: { b: [0, .14, .3, .42], c: 1.0, rot: L(o, 'Quatro, juntas', 'Four, all together'), diz: L(o, 'Isto é cavalo. Quatro, tropeçando.', 'This is a horse. Four, stumbling.') },
+      homem: { b: [0, .5], c: 1.0, rot: L(o, 'Duas, sempre iguais', 'Two, always even'), diz: L(o, 'Isto é homem a pé. Dois, iguais.', 'This is men on foot. Two, even.') },
+      outro: { b: [0, .62, 1.24], c: 2.48, rot: L(o, 'Três e um silêncio', 'Three and a silence') },
     };
     let fim = false, ondas = [], tremor = 0, ouvidas = 0, tocando = false, rajadas = [];
     const tum = (forte) => { tremor = 1; ondas.push(performance.now()); if (!A || !A.ctx) return; A.tone(46, .32, 'sine', forte ? .32 : .14, 0, .6); A.hiss(.22, 110, .8, forte ? .12 : .05, 0, 'lowpass'); };
@@ -238,14 +270,14 @@ function chao(root, o) {
     const toca = async (k, ciclos, comVento) => {
       tocando = true; const r = RIT[k], t0 = performance.now();
       const evs = []; for (let c = 0; c < ciclos; c++) r.b.forEach((x) => evs.push(c * r.c + x));
-      const cobre = comVento ? [[r.c * .9 + Math.random() * .4, .9 + Math.random() * .5]] : [];
-      if (comVento && ouvidas === 0) cobre.push([r.c * (ciclos - 1) + .2, .8]);   // na primeira escuta o vento cobre mais
+      const V8 = [[[1.1, .4], [r.c + .5, .35], [2 * r.c - .12, .35]], [[.5, .35], [2 * r.c + 1.1, .4]], [[2 * r.c + 1.1, .4]]];   // (v27) na primeira escuta, o vento come uma batida de cada volta; na segunda, uma volta passa inteira
+      const cobre = comVento ? V8[Math.min(2, ouvidas)] : [];
       rajadas = cobre.map(([t, d]) => ({ t0: t0 + t * 1000, d: d * 1000 }));
       cobre.forEach(([t, d]) => setTimeout(() => vento(d), BOT() ? 0 : t * 1000));
       for (const t of evs) {
         await new Promise((res) => setTimeout(res, BOT() ? 1 : Math.max(0, t0 + t * 1000 - performance.now())));
         const abafa = cobre.some(([a, d]) => t > a && t < a + d);
-        if (!abafa) tum(true); else if (Math.random() < .35) tum(false);
+        if (!abafa) tum(true);
       }
       await espera(700); tocando = false;
     };
@@ -272,13 +304,15 @@ function chao(root, o) {
     fala(S.linha, L(o, 'Encosto o ouvido na areia.', 'I put my ear to the sand.')); await espera(1400);
     fala(S.linha, RIT.cavalo.diz); await toca('cavalo', 3, false);
     fala(S.linha, RIT.homem.diz); await toca('homem', 3, false);
+    const ordem8 = ['cavalo', 'homem', 'outro'].sort(() => Math.random() - .5);
     // 2 · o que vem do poente
     let resp = null;
     while (!resp) {
       fala(S.linha, ouvidas ? L(o, 'Escuto outra vez. A noite anda.', 'I listen again. The night moves on.') : L(o, 'Agora o poente.', 'Now the west.'));
       await espera(900); await toca('outro', 3, true); ouvidas++;
-      fala(S.linha, L(o, 'O que bate no poente?', 'What is beating in the west?'));
+      fala(S.linha, L(o, 'Quantas batidas vêm do poente?', 'How many beats come from the west?'));
       const ops = [{ k: 'cavalo', rot: RIT.cavalo.rot }, { k: 'homem', rot: RIT.homem.rot }, { k: 'outro', rot: RIT.outro.rot }];
+      ops.sort((a, b) => ordem8.indexOf(a.k) - ordem8.indexOf(b.k));
       if (ouvidas < 3) ops.push({ k: 'denovo', rot: L(o, 'Ouvir de novo', 'Listen again') });
       const k = await botoes(ops);
       if (k !== 'denovo') resp = k;
@@ -316,11 +350,14 @@ function erguer(root, o) {
       cx.save(); cx.translate(600 + (Math.random() - .5) * treme, (Math.random() - .5) * treme * .6); cx.rotate((Math.random() - .5) * treme * .002);
       const brilho = .9 - p * .55;
       cx.fillStyle = `rgba(196,194,188,${brilho})`;
-      cx.beginPath(); cx.moveTo(0, ponta); cx.lineTo(13, ponta + 40); cx.lineTo(11, guarda); cx.lineTo(-11, guarda); cx.lineTo(-13, ponta + 40); cx.closePath(); cx.fill();
-      cx.strokeStyle = `rgba(255,252,240,${brilho * .6})`; cx.lineWidth = 2; cx.beginPath(); cx.moveTo(0, ponta + 8); cx.lineTo(0, guarda - 4); cx.stroke();
-      cx.fillStyle = '#2f241a'; cx.fillRect(-58, guarda, 116, 12);
-      cx.fillStyle = '#4a3726'; cx.fillRect(-9, guarda + 12, 18, 74);
-      cx.restore();
+      // (v27) a lâmina com aço, sulco e punho de couro
+      const w = 21, aco = cx.createLinearGradient(-w, 0, w, 0); aco.addColorStop(0, `rgba(92,94,98,${brilho})`); aco.addColorStop(.42, `rgba(214,214,210,${brilho})`); aco.addColorStop(.5, `rgba(70,72,76,${brilho})`); aco.addColorStop(.58, `rgba(168,168,166,${brilho})`); aco.addColorStop(1, `rgba(60,60,64,${brilho})`);
+        cx.shadowColor = 'rgba(0,0,0,.6)'; cx.shadowBlur = 18; cx.fillStyle = aco; cx.beginPath(); cx.moveTo(0, ponta); cx.quadraticCurveTo(w * .7, ponta + 34, w * .82, ponta + 78); cx.lineTo(w, guarda); cx.lineTo(-w, guarda); cx.lineTo(-w * .82, ponta + 78); cx.quadraticCurveTo(-w * .7, ponta + 34, 0, ponta); cx.fill(); cx.shadowColor = 'transparent';
+        const fio = cx.createLinearGradient(0, ponta, 0, guarda); fio.addColorStop(0, `rgba(255,244,220,${brilho * .85})`); fio.addColorStop(1, 'rgba(255,244,220,.05)'); cx.strokeStyle = fio; cx.lineWidth = 1.6; cx.beginPath(); cx.moveTo(0, ponta); cx.quadraticCurveTo(w * .7, ponta + 34, w * .82, ponta + 78); cx.lineTo(w, guarda); cx.stroke();
+        const gd = cx.createLinearGradient(0, guarda, 0, guarda + 18); gd.addColorStop(0, '#8b7a5e'); gd.addColorStop(1, '#2c241a'); cx.fillStyle = gd; cx.beginPath(); cx.moveTo(-86, guarda + 4); cx.quadraticCurveTo(0, guarda - 4, 86, guarda + 4); cx.lineTo(84, guarda + 16); cx.quadraticCurveTo(0, guarda + 20, -84, guarda + 16); cx.closePath(); cx.fill();
+        cx.fillStyle = '#3a271a'; cx.fillRect(-12, guarda + 17, 24, 96); cx.strokeStyle = 'rgba(12,7,4,.7)'; cx.lineWidth = 3; for (let y = guarda + 24; y < guarda + 110; y += 11) { cx.beginPath(); cx.moveTo(-12, y); cx.lineTo(12, y + 6); cx.stroke(); }
+        cx.restore();
+
       // as sombras ganham borda, e o escuro fecha pelas beiradas
       cx.fillStyle = `rgba(0,0,0,${p * .5})`; cx.fillRect(0, 600, 1280, 120);
       const vg = cx.createRadialGradient(640, 360, 260 - p * 120, 640, 360, 820 - p * 260); vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, `rgba(0,0,0,${.25 + p * .6})`); cx.fillStyle = vg; cx.fillRect(0, 0, 1280, 720);
@@ -362,12 +399,32 @@ function conta(root, o) {
     const kd1 = (e) => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); if (!e.repeat) toque1(); } };
     addEventListener('keydown', kd1);
     const h = { on: false, solta() { S.p.removeEventListener('pointerdown', toque1); removeEventListener('keydown', kd1); } };
+    // (v27) soldados de verdade, de costas, recortados de uma imagem do próprio capítulo
+    const vivos8 = (await Promise.all([0, 1, 2].map((k) => load('assets/sprites/vivos/' + k + '.webp')))).filter(Boolean);
+    const jeito = Array.from({ length: Math.max(8, total + 6) }, (_, k) => ({ s: k % 3, vira: Math.random() < .5, alt: .94 + Math.random() * .14, tomba: Math.random() < .3 ? (Math.random() < .5 ? -1 : 1) * (.05 + Math.random() * .06) : 0, senta: Math.random() < .22 ? 70 + Math.random() * 40 : 0 }));
+    let ergue = 0;
+    const desenha8 = () => {
+      const luz = volta === 1 ? n / total : 1, cx = S.cx, ESP = 250; fundo(cx, img, .8 - luz * .34);
+      const ini = Math.floor(f) - 3;
+      for (let i = ini; i < ini + 8; i++) {
+        if (i < 0 || i >= total) continue;
+        const j = jeito[i], sp = vivos8[j.s % vivos8.length], x = 640 + (i + .5 - f) * ESP, tocado = i < n || volta === 2, e = i === n - 1 && volta === 1 ? Math.max(0, toque) : 0;
+        const up = tocado ? 1 : 0, y = 728 + (j.senta ? j.senta * (1 - up * .8) : 0), hh = 470 * j.alt, ww = sp.width * hh / sp.height;
+        cx.save(); cx.translate(x, y); cx.rotate(j.tomba * (1 - up * .7)); cx.scale(j.vira ? -1 : 1, 1);
+        cx.globalAlpha = 1; cx.drawImage(sp, -ww / 2, -hh, ww, hh);
+        cx.globalCompositeOperation = 'source-atop'; cx.restore();
+        if (!tocado) { cx.save(); cx.translate(x, y); cx.rotate(j.tomba); cx.scale(j.vira ? -1 : 1, 1); cx.globalAlpha = .62; cx.drawImage(sombra(sp), -ww / 2, -hh, ww, hh); cx.restore(); }
+        if (e > 0) { const g = cx.createRadialGradient(x, y - hh * .72, 4, x, y - hh * .72, 120); g.addColorStop(0, `rgba(255,206,140,${.75 * e})`); g.addColorStop(1, 'rgba(255,190,120,0)'); cx.save(); cx.globalCompositeOperation = 'lighter'; cx.fillStyle = g; cx.fillRect(x - 120, y - hh * .72 - 120, 240, 240); cx.restore(); }
+      }
+      const gr = cx.createLinearGradient(0, 560, 0, 720); gr.addColorStop(0, 'rgba(12,8,5,0)'); gr.addColorStop(1, 'rgba(12,8,5,.92)'); cx.fillStyle = gr; cx.fillRect(0, 560, 1280, 160);
+    };
+    const sombra = (im) => { if (im._s) return im._s; const c = document.createElement('canvas'); c.width = im.width; c.height = im.height; const x = c.getContext('2d'); x.drawImage(im, 0, 0); x.globalCompositeOperation = 'source-in'; x.fillStyle = '#0b0705'; x.fillRect(0, 0, c.width, c.height); return (im._s = c); };
     const gente = []; for (let k = 0; k < 14; k++) gente.push({ x: 120 + k * 92, h: 170 + Math.random() * 50, ferido: Math.random() < .3, faixa: Math.random() < .3, tipoia: Math.random() < .2 });
     const desenha = () => {
       // (v18) a luz volta enquanto ela conta: o escuro do eclipse vira dia
       const luz = volta === 1 ? n / total : 1;
-      const cx = S.cx; fundo(cx, img, .72 - luz * .3);
-      gente.forEach((g) => {
+      const cx = S.cx; if (vivos8.length) desenha8(); else fundo(cx, img, .72 - luz * .3);
+      if (!vivos8.length) gente.forEach((g) => {
         const x = ((g.x - f * 92) % 1300 + 1300) % 1300 - 10, b = 642, h = g.h;
         cx.save(); cx.translate(x, b); if (g.ferido) cx.rotate(-.12);
         cx.fillStyle = 'rgba(12,9,7,.92)';

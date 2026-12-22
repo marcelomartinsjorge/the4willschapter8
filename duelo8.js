@@ -26,6 +26,8 @@
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const rnd = (a, b) => a + Math.random() * (b - a);
 const BOT = () => !!window.__JOGO_BOT;
+const TOQUE = !!(window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
+const semSeta = (x) => (typeof x === 'string' ? x.replace(/[↑↓] ?/g, '') : Array.isArray(x) ? x.map(semSeta) : x && typeof x === 'object' ? Object.fromEntries(Object.entries(x).map(([k, v]) => [k, semSeta(v)])) : x);   // (v26) no toque, nenhum texto fala de tecla
 
 const TX = {
   pt: {
@@ -71,6 +73,7 @@ const TX = {
     chamouMeio: 'Metade das flechas pega o braço pequeno. A outra metade entra.',
     chamouPouco: 'As flechas batem no braço grande e caem na areia.',
     fechaM: 'A carne dele fecha em volta das hastes. Ele arranca uma e ri.',
+    viu8: 'Ele já viu esse golpe.',
   },
   en: {
     tK: 'The Grakh with the mace', sK: 'Read, hold, bring him down', tM: 'The Biggest', sM: 'Stay on your feet. Call the volleys.',
@@ -115,6 +118,7 @@ const TX = {
     chamouMeio: 'Half the arrows catch the small arm. The other half go in.',
     chamouPouco: 'The arrows strike the big arm and fall into the sand.',
     fechaM: 'His flesh closes round the shafts. He pulls one out and laughs.',
+    viu8: 'He has seen that one.',
   },
 };
 
@@ -297,7 +301,7 @@ const MREF = 934;
 const load = (src) => new Promise((res) => { const i = new Image(); i.onload = () => res(i); i.onerror = () => res(null); i.src = src; });
 
 function start(root, opts) {
-  const lang = opts.lang === 'en' ? 'en' : 'pt', t = Object.assign({}, TX[lang], TX2[lang]), A = opts.A, maior = opts.modo === 'maior';
+  const lang = opts.lang === 'en' ? 'en' : 'pt', t = TOQUE ? semSeta(Object.assign({}, TX[lang], TX2[lang])) : Object.assign({}, TX[lang], TX2[lang]), SE = TOQUE ? '' : '↑ ', SL = TOQUE ? '' : '↓ ', A = opts.A, maior = opts.modo === 'maior';
   return new Promise(async (resolve) => {
     root.innerHTML = `
       <div class="d8">
@@ -323,7 +327,7 @@ function start(root, opts) {
     const kimg = {};   // as folhas antigas do Kronk não carregam mais: as poses paradas bastam e as folhas pesavam na memória
     const limg = {}; await Promise.all(Object.entries(LA).map(async ([k, a]) => { limg[k] = await load(a.src); }));
     const kpimg = {}; if (!maior) await Promise.all(Object.entries(KP).map(async ([k, a]) => { kpimg[k] = await load(a.src); }));
-    const lamImg = maior ? null : await load('assets/images/d-lamina.jpg');
+    const lamImg = maior ? null : await load(TOQUE ? 'assets/images/m/d-lamina.webp' : 'assets/images/d-lamina.jpg');
     const presaImg = await load(PRESA[maior ? 'maior' : 'kronk'].src);
     const mimg = {}; if (maior) await Promise.all(Object.entries(MA).map(async ([k, a]) => { mimg[k] = await load(a.src); }));
     // o filtro de cor do canvas custa caro a cada quadro (e trava no golpe final): assa uma vez, desenha direto
@@ -348,7 +352,10 @@ function start(root, opts) {
     let VMAX = 100 + (BB.comer ? 12 : 0) + (BB.agua ? 12 : 0), vida = VMAX, lamina = !maior && BB.espada === 'levar' ? 34 : 0, primeiroLido = !maior && !!BB.leu;
     let escudoUp = false, escudoHP = 0, presa = false, tonta = false, sangraT = 0, bracoT = 0, pernaT = 0, pesoT = 0, macaCD = 0, cegoT = 0, lidoM = false, areiaCD = 0, perdido = false;
     const ajudaK = 1 + Math.min(.24, .08 * Math.max(0, (opts.derrotas || 0) - 1));   // (v21) da segunda derrota em diante, sem aviso
-    const janelaK = () => clamp(1.65 - (bpm - 52) / 95, .45, 1.65) * ajudaK;
+    const kToque = TOQUE ? 1.4 : 1;   // (v27) o dedo erra mais que o mouse
+    const ajuda8 = maior ? 1 + Math.min(.3, .12 * (opts.derrotas || 0)) : ajudaK;
+    const janelaK = () => clamp(1.65 - (bpm - 52) / 95, .45, 1.65) * ajuda8 * kToque;
+    let ultGolpe = null, mordida = false;   // (v27) o golpe repetido ele já viu; a finta limpa a memória dele
     // (v21) o ensino e as frases
     let ataques = 0, treino = false, menuAberto = !!(opts.derrotas), fila = opts.derrotas || maior ? [] : ['golpe', 'pesado'], fraseAtual = -1;   // a primeira frase ensina: rápido, depois pesado
     const vistoK = {}, acertosFrase = {};
@@ -570,10 +577,13 @@ function start(root, opts) {
       ring = { sobre, t0: performance.now(), dur: dur * 1000, r0: 170, r1: 44 };
       menu.innerHTML = botoes.map((b) => `<button class="d8-b ${b.cls || ''}" data-k="${b.k}">${b.rot}</button>`).join('');
       let feito = false;
-      const fecha = (k) => { if (feito) return; feito = true; const err = (performance.now() - ring.t0) / 1000 - dur; ring = null; menu.innerHTML = ''; ouvinte = null; res({ k, err }); };
+      const nasceu = performance.now();
+      const fecha = (k) => { if (feito || (!BOT() && performance.now() - nasceu < 160)) return; feito = true;   // (v26) o toque que escolheu o golpe não vaza para o anel
+        cv.onpointerdown = null; const err = (performance.now() - ring.t0) / 1000 - dur; ring = null; menu.innerHTML = ''; ouvinte = null; res({ k, err }); };
       menu.querySelectorAll('.d8-b').forEach((b) => b.onpointerdown = (e) => { e.preventDefault(); fecha(b.dataset.k); });
       ouvinte = (k) => { if (botoes.some((b) => b.k === k)) fecha(k); };
-      setTimeout(() => { if (!feito) { feito = true; ring = null; menu.innerHTML = ''; ouvinte = null; res({ k: null, err: null }); } }, (dur + .45) * 1000);
+      if (botoes.length === 1) cv.onpointerdown = (e) => { e.preventDefault(); fecha(botoes[0].k); };   // (v26) na hora do golpe, a cena inteira aceita o toque
+      setTimeout(() => { if (!feito) { feito = true; cv.onpointerdown = null; ring = null; menu.innerHTML = ''; ouvinte = null; res({ k: null, err: null }); } }, (dur + .45) * 1000);
       if (BOT()) { const ruim = Math.random() < (window.__JOGO_BOT_RUIM || 0); setTimeout(() => fecha(ruim && Math.random() < .5 ? botoes[0].k : certo || botoes[window.__JOGO_BOT_LADO === 'escudo' ? 0 : botoes.length - 1].k), dur * 1000 * (ruim ? .55 : .98)); }
     });
     const onKey = (e) => {
@@ -669,7 +679,7 @@ function start(root, opts) {
       if (k === 'respirar') { bpm = Math.max(base, bpm - 16); pose('respirar', 1.2); linha(t.respirouM); await espera(900); return; }
       if (k === 'finta') {
         if (!fila.length) novaFrase();
-        revelado = fila.slice(); R.leituras++; bpm += 6; ganha(6); pose('guarda', .4); empurra(CL, 40, 200);
+        ultGolpe = null; mordida = true; revelado = fila.slice(); R.leituras++; bpm += 6; ganha(6); pose('guarda', .4); empurra(CL, 40, 200);
         linha(t.frase(revelado.map((x) => t.nomeGolpe[x] || x).join(', ')), 'ler'); await espera(1300); return;
       }
       if (k === 'escudo' || k === 'manter') { if (!escudoUp) { escudoUp = true; escudoHP = 30; bpm += 5; linha(t.escudoUp); } else { bpm += 4; linha(t.escudoMantem); } pose('escudo', 1); sfx('escudo-impacto-1', .4); await espera(800); return; }
@@ -684,8 +694,11 @@ function start(root, opts) {
       const c = ATK[k]; bpm += c.c;
       const jan = c.jan * janelaK() * lentoK() * (k === 'corte' && B.espada === 'deixar' ? 1.25 : 1);
       if (k === 'curta') linha(t.curta);
+      const visto8 = k !== 'curta' && k === ultGolpe, k8 = visto8 ? .5 : mordida ? 1.3 : 1;
+      if (visto8) { linha(t.viu8, 'mal'); await espera(650); }
+      if (k !== 'curta') { ultGolpe = k; mordida = false; }
       const r = await anel('ele', c.dur, [{ k: 'agora', rot: t.agora, cls: 'agora' }]);
-      const j = julga(r.err, jan);
+      const j = julga(r.err, jan * k8);
       if (j === 'perfeito' || j === 'bom') {
         const dano = c.d[j === 'perfeito' ? 0 : 1];
         MOM.golpeDela(k === 'corte' || k === 'torso' || j === 'perfeito', k === 'perna' ? 'baixo' : 'golpe'); sfx('corte', .7); hp = Math.max(1, hp - dano); shake = .25;
@@ -721,7 +734,7 @@ function start(root, opts) {
       linha(t.tell.golpe, 'tell'); MOM.ataqueDele(); grunhe('kronk-golpe', .7);
       const dur = (fase === 1 ? .95 : fase === 2 ? .78 : .82) * (lido ? 1.15 : 1) * lentoK() * apertado;
       kAtk('golpe', dur);
-      const r = await anel('eu', dur, [{ k: 'escudo', rot: '↑ ' + t.escudo }, { k: 'lateral', rot: '↓ ' + t.lateral }], 'escudo');
+      const r = await anel('eu', dur, [{ k: 'escudo', rot: SE + t.escudo }, { k: 'lateral', rot: SL + t.lateral }], 'escudo');
       kSolta('golpe');
       const jan = (r.k === 'lateral' ? .07 : .15 * (escudoUp ? 1.8 : 1)) * janelaK() * (lido ? 1.3 : 1), j = julga(r.err, jan);
       if ((j === 'perfeito' || j === 'bom') && r.k === 'escudo') { MOM.escudo(false); sfx('escudo-impacto-1', .8); popTxt(t.rot.segurou, 'bom'); linha(t.segurou); bpm += escudoUp ? 1 : 2; R.respostas++; ganha(j === 'perfeito' ? 10 : 5); }
@@ -734,7 +747,7 @@ function start(root, opts) {
       await anima('pesado', { ate: KR.pesado.segura, fps: 22 });
       const segura = rodeando ? rnd(.15, .35) : rapido ? rnd(.35, .8) : rnd(.7, 1.4);
       const cedo = await new Promise((res) => {
-        menu.innerHTML = `<button class="d8-b" data-k="escudo">↑ ${t.escudo}</button><button class="d8-b" data-k="lateral">↓ ${t.lateral}</button>`;
+        menu.innerHTML = `<button class="d8-b" data-k="escudo">${SE}${t.escudo}</button><button class="d8-b" data-k="lateral">${SL}${t.lateral}</button>`;
         let ok = false; const fim = (v) => { if (ok) return; ok = true; ouvinte = null; menu.innerHTML = ''; res(v); };
         menu.querySelectorAll('.d8-b').forEach((b) => b.onpointerdown = (e) => { e.preventDefault(); fim(b.dataset.k); });
         ouvinte = (k) => fim(k);
@@ -744,7 +757,7 @@ function start(root, opts) {
       linha(t.tell.desce, 'tell');
       const dur = (fase === 1 ? .62 : .5) * (lido ? 1.2 : 1) * lentoK();
       kAnim = { nome: 'pesado', f: KR.pesado.segura, play: true, ate: KR.pesado.impacto, fps: (KR.pesado.impacto - KR.pesado.segura) / dur };
-      const r = await anel('eu', dur, [{ k: 'escudo', rot: '↑ ' + t.escudo }, { k: 'lateral', rot: '↓ ' + t.lateral }], 'lateral');
+      const r = await anel('eu', dur, [{ k: 'escudo', rot: SE + t.escudo }, { k: 'lateral', rot: SL + t.lateral }], 'lateral');
       kSolta('pesado');
       const jan = (r.k === 'lateral' ? .09 : .14 * (escudoUp ? 1.8 : 1)) * janelaK() * (lido ? 1.3 : 1), j = julga(r.err, jan);
       if ((j === 'perfeito' || j === 'bom') && r.k === 'lateral') {
@@ -759,7 +772,7 @@ function start(root, opts) {
     const agarrar = async (lido) => {
       linha(t.tell2.agarrar, 'tell'); empurra(CE, 30, 700, 0, .03); grunhe('kronk-golpe', .6);
       const dur = .8 * (lido ? 1.2 : 1) * lentoK(); kAtk('golpe', dur);
-      const r = await anel('eu', dur, [{ k: 'escudo', rot: '↑ ' + t.escudo }, { k: 'lateral', rot: '↓ ' + t.lateral }], 'lateral');
+      const r = await anel('eu', dur, [{ k: 'escudo', rot: SE + t.escudo }, { k: 'lateral', rot: SL + t.lateral }], 'lateral');
       kSolta('golpe');
       const j = julga(r.err, .12 * janelaK() * (lido ? 1.3 : 1));
       if ((j === 'perfeito' || j === 'bom') && r.k === 'lateral') { MOM.lateral(); popTxt(t.rot.passou, 'bom'); linha(t.escapou); R.respostas++; ganha(8); }
@@ -768,7 +781,7 @@ function start(root, opts) {
     const macaCima = async (lido) => {
       linha(t.tell2.maca, 'tell'); macaCD = 3; empurra(CE, 20, 900, 0, -.04); grunhe('kronk-pesado', .7);
       const dur = .7 * (lido ? 1.2 : 1) * lentoK(); poseE = 'meio'; kAtk('golpe', dur);
-      const r = await anel('eu', dur, [{ k: 'escudo', rot: '↑ ' + t.escudo }, { k: 'lateral', rot: '↓ ' + t.lateral }], 'lateral');
+      const r = await anel('eu', dur, [{ k: 'escudo', rot: SE + t.escudo }, { k: 'lateral', rot: SL + t.lateral }], 'lateral');
       kSolta('golpe'); setTimeout(() => { poseE = null; }, BOT() ? 0 : 160);
       const j = julga(r.err, (r.k === 'lateral' ? .1 : .12) * janelaK() * (lido ? 1.3 : 1));
       if ((j === 'perfeito' || j === 'bom') && r.k === 'lateral') { MOM.lateral(); sfx('golpe-ar', .7); popTxt(t.rot.passou, 'bom'); linha(t.macaEsquiva); R.respostas++; ganha(12); }
@@ -849,14 +862,14 @@ function start(root, opts) {
       poseE = tipo === 'varredura' || tipo === 'pisao' ? tipo : null;
       if (tipo === 'pisao') areia(KX - 60, 10, .5);
       const certo = CERTO[tipo];
-      const r = await anel('eu', dur, [{ k: 'escudo', rot: '↑ ' + t.escudo }, { k: 'lateral', rot: '↓ ' + t.lateral }], certo);
+      const r = await anel('eu', dur, [{ k: 'escudo', rot: SE + t.escudo }, { k: 'lateral', rot: SL + t.lateral }], certo);
       kSolta(an); if (poseE) setTimeout(() => { poseE = null; }, BOT() ? 0 : 220);
       const flex = tipo === 'golpe' || tipo === 'pesado';   // nos dois braços, o lado errado ainda serve, com janela estreita
-      const jan = r.k === certo ? .14 * (certo === 'escudo' && escudoUp ? 1.8 : 1) : flex ? .07 : 0;
+      const jan = r.k === certo ? .15 * (certo === 'escudo' && escudoUp ? 1.8 : 1) : flex ? .07 : 0;
       const j = jan ? julga(r.err, jan * janelaK() * (lido || novoM ? 1.3 : 1)) : 'tarde';
       if (j === 'perfeito' || j === 'bom') {
         if (r.k === 'lateral') MOM.lateral(); else MOM.escudo(tipo !== 'golpe');
-        sfx('escudo-impacto-1', .8); popTxt(t.rot.segurou, 'bom'); R.respostas++; bpm += tipo === 'varredura' ? 5 : 2;
+        sfx('escudo-impacto-1', .8); popTxt(t.rot.segurou, 'bom'); R.respostas++; bpm = Math.max(96, bpm - 1);   // (v27) responder certo assenta o pulso
         linha(tipo === 'varredura' ? t.varrOk : tipo === 'pisao' ? t.pisaoOk : tipo === 'agarrar' ? t.agarraOkM : t.segurou);
         return true;
       }
@@ -902,7 +915,7 @@ function start(root, opts) {
         else if (k === 'soltar') { bpm += 4; const r = await anel('eu', .8, [{ k: 'agora', rot: t.agora, cls: 'agora' }]); const j = julga(r.err, .14 * janelaK()); if (j === 'perfeito' || j === 'bom') { presa = false; MOM.lateral(); linha(t.soltouM); } else linha(t.naoSoltou, 'mal'); semFlecha++; }
         else if (k === 'areia') {
           areiaCD = 3; bpm += 4; pose('areia', .9); areia(LX + 80, 20, 1);
-          const r = await anel('ele', .85, [{ k: 'agora', rot: t.agora, cls: 'agora' }]); const j = julga(r.err, .12 * janelaK());
+          const r = await anel('ele', .85, [{ k: 'agora', rot: t.agora, cls: 'agora' }]); const j = julga(r.err, .15 * janelaK());
           if (j === 'perfeito' || j === 'bom') { cegoT = 2; CE.hit = .6; areia(KX - 40, 30, 1.2); popTxt(t.est.cego, 'bom'); linha(t.areiaOk); } else { popTxt(t.rot[j] || t.rot.tarde, 'mal'); linha(t.areiaMal, 'mal'); }
         }
         else if (k === 'tremido') { R.deslizes++; linha(t.chamouTremido, 'mal'); atrasada = true; await espera(700); }
