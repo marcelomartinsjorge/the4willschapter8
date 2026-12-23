@@ -429,3 +429,16 @@ Documento: `claude/CAP8_AUDITORIA_DIALOGOS_HUD_E_JOGOS.md` (Passagem 3, com toda
 
 ## v29 (22/12/2026)
 - f07, depois do jogo: "Olho para cima. O sol está preto, com fogo em volta. Eclipse." (aprovado). A v28 não foi publicada; a v29 traz as duas.
+
+## v30 (23/12/2026) · depois do teste da Giovanna no celular
+- Ela perdeu umas seis vezes para o Kronk, venceu, e pediu para **não** facilitar: "depois que pega o jeito fica fácil, o negócio é entender primeiro". O que faltava entender: só tocar quando o círculo fecha na bolinha. **As janelas não mudaram.**
+- Duelo: treino do círculo antes da primeira luta (sem dano, no máximo cinco tentativas); a bolinha aparece cheia; a tela da derrota diz o erro mais comum ("Você tocou cedo 7 vezes…"); da terceira derrota em diante, "Seguir a história", nos dois duelos. Quem segue sai com `vida: 8` e `pulou: true`.
+- O botão "À areia" perdia o toque enquanto as imagens carregavam. Agora mostra "Carregando…" e entra sozinho.
+- `saiu(r)`: inteira (vida 55+), ferida (25 a 54), caindo (menos de 25, ou pulou). Muda a f06, o começo da f11 e uma nota da tela final. A fala dublada `L19` ficou igual em todas.
+- f02a, f02b e f05: o que mudou por ela ter sido achada, ou não, na fila. f11: quem levanta depende da rota, da vigia, da água e da moral.
+- a01: ela come pouco e em pé, no pátio de treino; à mesa, nada.
+- **Sobreviventes: o intervalo real é de 26 a 63**, e não 26 a 60 (o bônus do chão soma até 3).
+
+## v31 (23/12/2026) · fins de conversa e vícios
+- Lista completa, com antes e depois: `CAP8_FINS_DE_CONVERSA_E_VICIOS_v31.md`, no Projeto. A v30 não foi publicada; a v31 traz as duas.
+- a07: a caixa vazia do oficial no portão (Lei do Portão, aprovada no Cap. XI).

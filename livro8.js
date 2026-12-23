@@ -766,7 +766,7 @@ const MG = {
     const o = abreOverlay('duelo8');
     return window.DUELO8.start(o, { lang: LANG, A, modo: 'kronk', bpm: st.base || 52, fundo: IS_TOUCH ? 'assets/images/m/duelo-fundo.webp' : 'assets/images/duelo-fundo.jpg', bonus: bonusDuelo(),
       aoLado: (((window.AQV_ANTES || {}).cap6 || {}).aoLado || []) }).then((r) => {
-      st.duelo = r; st.base = 78; pegaBpm({ bpm: Math.max(78, r.bpmFinal || 80) }); registrar('duelo', r.rodeou ? 'rodeou' : 'reto'); salvar(); fechaOverlay();
+      st.duelo = r; st.base = 78; pegaBpm({ bpm: Math.max(78, r.bpmFinal || 80) }); registrar('duelo', r.pulou ? 'pulou' : r.rodeou ? 'rodeou' : 'reto'); salvar(); fechaOverlay();
     });
   },
   maior(p) {
@@ -774,7 +774,7 @@ const MG = {
     const n = D.sobreviventes(st);
     return window.DUELO8.start(o, { lang: LANG, A, modo: 'maior', bpm: Math.max(150, st.bpm || 150), fundo: IS_TOUCH ? 'assets/images/m/maior-fundo.webp' : 'assets/images/maior-fundo.jpg', bonus: bonusDuelo(),
       rajadas: n >= 48 ? 3 : n >= 36 ? 4 : 5, ombro: !!(((window.AQV_ANTES || {}).cap3 || {}).correcoes >= 3), coragem: st.escolhas.prece === 'perdao' }).then((r) => {
-      st.maior = r; st.base = 70; pegaBpm({ bpm: 96 }); registrar('maior', String(r.deslizes || 0)); salvar(); fechaOverlay();
+      st.maior = r; st.base = 70; pegaBpm({ bpm: 96 }); registrar('maior', r.pulou ? 'pulou' : String(r.deslizes || 0)); salvar(); fechaOverlay();
     });
   },
 };

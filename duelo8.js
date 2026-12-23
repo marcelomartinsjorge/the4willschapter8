@@ -2,7 +2,7 @@
    Capítulo VIII · O DUELO (minijogo D1 e D2)
    O motor por turnos dos Caps. II e IV, agora com o corpo do Kronk do Cap. VI.
    - SEU TURNO: um menu (estocada, corte, finta, respirar e, ferido ele, rodear).
-     O golpe só entra se o toque cair quando o anel fechar sobre ele.
+     O golpe só entra se o toque cair quando o círculo fechar sobre ele.
    - O TURNO DELE: o corpo avisa, o anel fecha sobre a Laura, e a resposta é na
      hora: ↑ ESCUDO (janela larga) ou ↓ PASSO LATERAL (janela estreita; certo
      no golpe pesado, faz ele passar do ponto e abre um golpe de graça).
@@ -32,8 +32,8 @@ const semSeta = (x) => (typeof x === 'string' ? x.replace(/[↑↓] ?/g, '') : A
 const TX = {
   pt: {
     tK: 'O Grakh da maça', sK: 'Ler, aguentar, derrubar', tM: 'O Maior', sM: 'Ficar de pé. Chamar as rajadas.',
-    regrasK: [['Seu turno', 'escolha o golpe e toque quando o anel fechar sobre ele'], ['O turno dele', '↑ Escudo segura. ↓ Passo lateral, no último instante, faz ele passar do ponto'], ['O ombro recua', 'o golpe vem rápido: escudo'], ['A maça sobe e fica', 'o golpe pesado: passo lateral quando ela descer, nem antes, nem depois'], ['O pulso baixo', 'alarga tudo. Respirar ajuda']],
-    regrasM: [['O turno dele', '↑ Escudo ou ↓ Passo lateral. Ele vem em sequência e não avisa duas vezes do mesmo jeito'], ['Seu turno', 'chamar a rajada quando o anel fechar sobre ele, ou respirar'], ['O peito aberto', 'depois de uma sequência inteira bem respondida, a rajada entra inteira'], ['A carne fecha', 'sem flecha nova, ele se recupera'], ['O pulso', 'alto, a ordem sai tremida e atrasa']],
+    regrasK: [['Seu turno', 'escolha o golpe e toque quando o círculo fechar sobre ele'], ['O turno dele', '↑ Escudo segura. ↓ Passo lateral, no último instante, faz ele passar do ponto'], ['O ombro recua', 'o golpe vem rápido: escudo'], ['A maça sobe e fica', 'o golpe pesado: passo lateral quando ela descer, nem antes, nem depois'], ['O pulso baixo', 'alarga tudo. Respirar ajuda']],
+    regrasM: [['O turno dele', '↑ Escudo ou ↓ Passo lateral. Ele vem em sequência e não avisa duas vezes do mesmo jeito'], ['Seu turno', 'chamar a rajada quando o círculo fechar sobre ele, ou respirar'], ['O peito aberto', 'depois de uma sequência inteira bem respondida, a rajada entra inteira'], ['A carne fecha', 'sem flecha nova, ele se recupera'], ['O pulso', 'alto, a ordem sai tremida e atrasa']],
     comecar: 'À areia', teclado: 'Teclado: 1 a 5 escolhem · Espaço golpeia · ↑ escudo · ↓ passo lateral',
     pergunta: 'O que Laura faz?',
     golpes: { estocada: ['Estocada', 'Rápida. Menos estrago.'], corte: ['Corte', 'Mais lenta. Mais estrago.'], finta: ['Finta', 'Ele morde.'], respirar: ['Respirar', 'Baixa o pulso. Ele também respira.'], rodear: ['Rodear', 'Andar para o lado dos acampamentos.'],
@@ -77,8 +77,8 @@ const TX = {
   },
   en: {
     tK: 'The Grakh with the mace', sK: 'Read, hold, bring him down', tM: 'The Biggest', sM: 'Stay on your feet. Call the volleys.',
-    regrasK: [['Your turn', 'pick a strike and tap when the ring closes on him'], ['His turn', '↑ Shield holds. ↓ Sidestep, at the last instant, carries him past the point'], ['The shoulder draws back', 'the blow comes fast: shield'], ['The mace rises and stays', 'the heavy blow: sidestep when it comes down, not before, not after'], ['A low pulse', 'widens everything. Breathing helps']],
-    regrasM: [['His turn', '↑ Shield or ↓ Sidestep. He comes in sequences and never warns the same way twice'], ['Your turn', 'call the volley when the ring closes on him, or breathe'], ['The open chest', 'after a whole sequence answered well, the volley goes in whole'], ['The flesh closes', 'with no new arrow, he recovers'], ['Your pulse', 'high, the order comes out shaky and late']],
+    regrasK: [['Your turn', 'pick a strike and tap when the circle closes on him'], ['His turn', '↑ Shield holds. ↓ Sidestep, at the last instant, carries him past the point'], ['The shoulder draws back', 'the blow comes fast: shield'], ['The mace rises and stays', 'the heavy blow: sidestep when it comes down, not before, not after'], ['A low pulse', 'widens everything. Breathing helps']],
+    regrasM: [['His turn', '↑ Shield or ↓ Sidestep. He comes in sequences and never warns the same way twice'], ['Your turn', 'call the volley when the circle closes on him, or breathe'], ['The open chest', 'after a whole sequence answered well, the volley goes in whole'], ['The flesh closes', 'with no new arrow, he recovers'], ['Your pulse', 'high, the order comes out shaky and late']],
     comecar: 'To the sand', teclado: 'Keyboard: 1 to 5 choose · Space strikes · ↑ shield · ↓ sidestep',
     pergunta: 'What does Laura do?',
     golpes: { estocada: ['Thrust', 'Fast. Less damage.'], corte: ['Cut', 'Slower. More damage.'], finta: ['Feint', 'He bites.'], respirar: ['Breathe', 'The pulse drops. He breathes too.'], rodear: ['Circle', 'Walk toward the camps.'],
@@ -125,7 +125,7 @@ const TX = {
 // (v16) o duelo híbrido: mais ações, golpes novos dele, a vida dela, A Lâmina
 const TX2 = {
   pt: {
-    regrasK: [['Seu turno', 'escolha o que a Laura faz. O golpe entra se o toque cair quando o anel fechar sobre ele'], ['O turno dele', 'o corpo dele avisa. ↑ Escudo segura. ↓ Passo lateral tira ela do caminho'], ['O pulso', 'cada ação cansa, e respirar baixa. Com o pulso alto, as janelas fecham'], ['A Lâmina', 'os toques na hora certa enchem a barra. Cheia, um golpe que quase decide a luta'], ['A vida dela', 'se acabar, a Laura cai']],
+    regrasK: [['O círculo', 'toque só quando ele fechar na bolinha. Antes é cedo, depois é tarde'], ['Seu turno', 'escolha o que a Laura faz, e toque na hora do círculo'], ['O turno dele', 'o corpo dele avisa. ↑ Escudo segura. ↓ Passo lateral tira ela do caminho'], ['O pulso', 'cada ação cansa, e respirar baixa. Com o pulso alto, as janelas fecham'], ['A Lâmina', 'os toques na hora certa enchem a barra. Cheia, um golpe que quase decide a luta'], ['A vida dela', 'se acabar, a Laura cai. O que sobrar decide como ela sai desta luta']],
     regrasM: [['O turno dele', 'ele vem em sequências. ↑ Escudo ou ↓ Passo lateral, conforme o corpo avisa'], ['Seu turno', 'a Laura só se defende: escudo, ler o ombro, areia nos olhos, respirar'], ['Os arqueiros', 'só soltam quando ele fica exposto: depois de uma sequência inteira bem respondida, ou cego de areia'], ['A carne fecha', 'sem flecha nova, ele se recupera'], ['O pulso', 'alto, a ordem sai tremida e atrasa']],
     teclado: 'Teclado: 1 a 9 escolhem · Espaço golpeia · ↑ escudo · ↓ passo lateral',
     vida: 'Laura', lamina: 'A Lâmina',
@@ -137,7 +137,7 @@ const TX2 = {
     est: { sangra: 'Sangra', braco: 'Braço ferido', perna: 'Perna ferida', firme: 'Plantado', presa: 'Presa', escudo: 'Escudo erguido', tonta: 'Tonta', cego: 'Cego', exposto: 'Exposto', lido: 'Lido' },
     tell2: { agarrar: 'A mão livre dele se abre.', peso: 'Ele planta os pés na areia e espera.', maca: 'Ele pega a maça pelo meio, com as duas mãos.', duas: 'Ele vem com duas, uma atrás da outra.' },
     // (v21) o ensino e as frases
-    dica: { golpe: '↑ Escudo, quando o anel fechar.', pesado: '↓ Passo lateral, só quando a maça descer.', agarrar: '↓ Passo lateral: a mão livre vem pegar.', maca: '↓ Passo lateral: a maça vem de lado.', peso: 'Ele espera o meu erro. Se eu errar agora, ele castiga.', duas: '↑ Escudo duas vezes, uma atrás da outra.' },
+    dica: { golpe: '↑ Escudo, quando o círculo fechar.', pesado: '↓ Passo lateral, só quando a maça descer.', agarrar: '↓ Passo lateral: a mão livre vem pegar.', maca: '↓ Passo lateral: a maça vem de lado.', peso: 'Ele espera o meu erro. Se eu errar agora, ele castiga.', duas: '↑ Escudo duas vezes, uma atrás da outra.' },
     treinoErro: 'A maça passa raspando. Da próxima, não passa.',
     abreMenu: 'Agora eu vejo onde cortar. E o escudo fica no braço, se eu quiser.',
     frase: (l) => 'Ele morde a finta, e eu vejo o que vem: ' + l + '.',
@@ -188,7 +188,7 @@ const TX2 = {
     cegoAberto: 'Ele não vê. O peito fica aberto para os arqueiros.',
   },
   en: {
-    regrasK: [['Your turn', 'choose what Laura does. The strike lands if the tap falls when the ring closes on him'], ['His turn', 'his body warns you. ↑ Shield holds. ↓ Sidestep takes her out of the way'], ['The pulse', 'every action tires her, and breathing brings it down. With the pulse high, the windows close'], ['The Blade', 'taps right on time fill the bar. Full, one strike that nearly decides the fight'], ['Her life', 'if it runs out, Laura falls']],
+    regrasK: [['The circle', 'tap only when it closes on the dot. Before is too soon, after is too late'], ['Your turn', 'choose what Laura does, and tap in time with the circle'], ['His turn', 'his body warns you. ↑ Shield holds. ↓ Sidestep takes her out of the way'], ['The pulse', 'every action tires her, and breathing brings it down. With the pulse high, the windows close'], ['The Blade', 'taps right on time fill the bar. Full, one strike that nearly decides the fight'], ['Her life', 'if it runs out, Laura falls. Whatever is left decides how she comes out of this fight']],
     regrasM: [['His turn', 'he comes in sequences. ↑ Shield or ↓ Sidestep, as his body warns you'], ['Your turn', 'Laura only defends: shield, read the shoulder, sand in the eyes, breathe'], ['The archers', 'only loose when he is open: after a whole sequence answered well, or blinded by sand'], ['The flesh closes', 'with no new arrow, he recovers'], ['The pulse', 'high, the order comes out shaky and late']],
     teclado: 'Keyboard: 1 to 9 choose · Space strikes · ↑ shield · ↓ sidestep',
     vida: 'Laura', lamina: 'The Blade',
@@ -199,7 +199,7 @@ const TX2 = {
       ler: ['Read the shoulder', 'The next blow won’t fool me.'], areia: ['Sand in the eyes', 'A fistful of sand in his face.'] },
     est: { sangra: 'Bleeding', braco: 'Wounded arm', perna: 'Wounded leg', firme: 'Planted', presa: 'Held', escudo: 'Shield up', tonta: 'Dazed', cego: 'Blind', exposto: 'Open', lido: 'Read' },
     tell2: { agarrar: 'His free hand opens.', peso: 'He plants his feet in the sand and waits.', maca: 'He takes the mace by the middle, with both hands.', duas: 'He comes with two, one after the other.' },
-    dica: { golpe: '↑ Shield, when the ring closes.', pesado: '↓ Sidestep, only when the mace comes down.', agarrar: '↓ Sidestep: the free hand is coming to grab.', maca: '↓ Sidestep: the mace comes in sideways.', peso: 'He is waiting for my mistake. If I miss now, he punishes it.', duas: '↑ Shield twice, one after the other.' },
+    dica: { golpe: '↑ Shield, when the circle closes.', pesado: '↓ Sidestep, only when the mace comes down.', agarrar: '↓ Sidestep: the free hand is coming to grab.', maca: '↓ Sidestep: the mace comes in sideways.', peso: 'He is waiting for my mistake. If I miss now, he punishes it.', duas: '↑ Shield twice, one after the other.' },
     treinoErro: 'The mace passes close enough to graze. Next time it won’t.',
     abreMenu: 'Now I can see where to cut. And the shield can stay on my arm, if I want.',
     frase: (l) => 'He bites on the feint, and I see what is coming: ' + l + '.',
@@ -300,8 +300,28 @@ const PRESA = { kronk: { src: S + 'kronk/presa.webp', meio: 536, base: 784, px: 
 const MREF = 934;
 const load = (src) => new Promise((res) => { const i = new Image(); i.onload = () => res(i); i.onerror = () => res(null); i.src = src; });
 
+/* (v30) o que o jogador precisa entender é a hora do círculo: um treino sem perigo antes da primeira luta, e a tela da
+   derrota diz o erro que ele mais cometeu. A luta não ficou mais fácil. Da terceira derrota em diante dá para seguir a
+   história, e a Laura sai no pior estado. */
+const TX3 = {
+  pt: {
+    tr0: 'Treino, sem perigo. Toque só quando o círculo grande fechar na bolinha.', trCedo: 'Cedo. O círculo ainda estava aberto. De novo.', trTarde: 'Tarde. O círculo já tinha fechado. De novo.', trOk: 'É essa a hora. Vale para tudo nesta luta.',
+    dCedo: (n) => `Você tocou cedo ${n === 1 ? 'uma vez' : n === 2 ? 'duas vezes' : n + ' vezes'}. Espere o círculo fechar na bolinha.`,
+    dTarde: (n) => `Você tocou tarde, ou não tocou, ${n === 1 ? 'uma vez' : n === 2 ? 'duas vezes' : n + ' vezes'}. O toque é quando o círculo encosta na bolinha.`,
+    dPesado: (n) => `Você saiu cedo do golpe pesado ${n === 1 ? 'uma vez' : n === 2 ? 'duas vezes' : n + ' vezes'}. Espere a maça descer.`,
+    dNada: 'Toque quando o círculo fechar na bolinha.', pular: 'Seguir a história', pularQ: 'A Laura vence, mas sai quase caindo.',
+  },
+  en: {
+    tr0: 'Practice, no danger. Tap only when the big circle closes on the dot.', trCedo: 'Too soon. The circle was still open. Again.', trTarde: 'Too late. The circle had already closed. Again.', trOk: 'That is the moment. It holds for everything in this fight.',
+    dCedo: (n) => `You tapped too soon ${n === 1 ? 'once' : n === 2 ? 'twice' : n + ' times'}. Wait for the circle to close on the dot.`,
+    dTarde: (n) => `You tapped too late, or not at all, ${n === 1 ? 'once' : n === 2 ? 'twice' : n + ' times'}. Tap when the circle touches the dot.`,
+    dPesado: (n) => `You left the heavy blow too soon ${n === 1 ? 'once' : n === 2 ? 'twice' : n + ' times'}. Wait for the mace to come down.`,
+    dNada: 'Tap when the circle closes on the dot.', pular: 'Go on with the story', pularQ: 'Laura wins, but comes out barely standing.',
+  },
+};
 function start(root, opts) {
   const lang = opts.lang === 'en' ? 'en' : 'pt', t = TOQUE ? semSeta(Object.assign({}, TX[lang], TX2[lang])) : Object.assign({}, TX[lang], TX2[lang]), SE = TOQUE ? '' : '↑ ', SL = TOQUE ? '' : '↓ ', A = opts.A, maior = opts.modo === 'maior';
+  const t3 = TX3[lang], erros = { cedo: 0, tarde: 0, pesado: 0 };
   return new Promise(async (resolve) => {
     root.innerHTML = `
       <div class="d8">
@@ -323,6 +343,7 @@ function start(root, opts) {
       </div>`;
     const $ = (s) => root.querySelector(s);
     const cv = $('.d8-cv'), cx = cv.getContext('2d'), log = $('.d8-log'), menu = $('.d8-menu'), pop = $('.d8-pop');
+    let querIr = false; const bGo = $('.d8-go'); bGo.onclick = () => { querIr = true; bGo.textContent = lang === 'en' ? 'Loading…' : 'Carregando…'; };   // (v30) o toque antes de as imagens chegarem não se perde
     const bg = await load(opts.fundo);
     const kimg = {};   // as folhas antigas do Kronk não carregam mais: as poses paradas bastam e as folhas pesavam na memória
     const limg = {}; await Promise.all(Object.entries(LA).map(async ([k, a]) => { limg[k] = await load(a.src); }));
@@ -520,7 +541,7 @@ function start(root, opts) {
       if (ring) {
         const p = clamp((performance.now() - ring.t0) / ring.dur, 0, 1.25), r = ring.r1 + (ring.r0 - ring.r1) * (1 - Math.min(1, p));
         const alvoX = ring.sobre === 'ele' ? KX : LX, alvoY = CHAO - (ring.sobre === 'ele' ? KH * .55 : LH * .55);
-        cx.lineWidth = 3; cx.strokeStyle = 'rgba(240,220,190,.55)'; cx.beginPath(); cx.arc(alvoX, alvoY, ring.r1, 0, 6.283); cx.stroke();
+        cx.lineWidth = 3; cx.strokeStyle = 'rgba(240,220,190,.8)'; cx.fillStyle = 'rgba(240,220,190,.2)'; cx.beginPath(); cx.arc(alvoX, alvoY, ring.r1, 0, 6.283); cx.fill(); cx.stroke();
         cx.lineWidth = 5; cx.strokeStyle = ring.sobre === 'ele' ? 'rgba(242,220,192,.95)' : 'rgba(200,70,58,.95)'; cx.beginPath(); cx.arc(alvoX, alvoY, Math.max(4, r), 0, 6.283); cx.stroke();
         if (p > .82 && p <= 1) { cx.fillStyle = `rgba(255,240,215,${(p - .82) * 1.6})`; cx.beginPath(); cx.arc(alvoX, alvoY, ring.r1, 0, 6.283); cx.fill(); }
       }
@@ -604,7 +625,7 @@ function start(root, opts) {
       if (BOT()) { const pref = ['chamar', 'tremido', 'soltar', fimPronto ? 'rodear' : 'lamina', 'lamina', 'estocada', 'respirar']; setTimeout(() => fim((window.__JOGO_BOT_ALEA && Math.random() < .6 ? ops[Math.floor(Math.random() * ops.length)] : pref.map((p) => ops.find((o) => o.k === p)).find(Boolean) || ops[0]).k), 20); }
     });
 
-    const julga = (err, jan) => (err == null ? 'nada' : Math.abs(err) <= jan * .45 ? 'perfeito' : Math.abs(err) <= jan ? 'bom' : err < 0 ? 'cedo' : 'tarde');
+    const julga = (err, jan) => { const j = err == null ? 'nada' : Math.abs(err) <= jan * .45 ? 'perfeito' : Math.abs(err) <= jan ? 'bom' : err < 0 ? 'cedo' : 'tarde'; if (j === 'cedo') erros.cedo++; else if (j === 'tarde' || j === 'nada') erros.tarde++; return j; };
 
     // ------------------------------------------------------------ comum (v16)
     const B = opts.bonus || {};
@@ -628,10 +649,14 @@ function start(root, opts) {
       sangue(LX + 30, CHAO - LH * .5, 50, -1, 1.1); empurra(CL, -60, 900, 30, -.2);
       linha(maior ? t.perdeuM : t.perdeu, 'cena'); await espera(1900);
       const ov = document.createElement('div'); ov.className = 'd8-regras d8-perdeu';
-      ov.innerHTML = `<div class="d8-rin"><h2>${t.perdeuT}</h2><button class="cta d8-denovo">${t.denovo}</button></div>`;
+      const nD = (opts.derrotas || 0) + 1, pior = Math.max(erros.cedo, erros.tarde, erros.pesado);
+      const licao = !pior ? t3.dNada : erros.pesado === pior && !maior ? t3.dPesado(pior) : erros.cedo === pior ? t3.dCedo(pior) : t3.dTarde(pior);
+      ov.innerHTML = `<div class="d8-rin"><h2>${t.perdeuT}</h2><p class="d8-licao">${licao}</p><button class="cta d8-denovo">${t.denovo}</button>${nD >= 3 ? `<div class="d8-seguir"><button class="d8-pular">${t3.pular}</button><small>${t3.pularQ}</small></div>` : ''}</div>`;
       root.querySelector('.d8').appendChild(ov);
       const de = () => { encerra(); start(root, Object.assign({}, opts, { derrotas: (opts.derrotas || 0) + 1 })).then(resolve); };
       ov.querySelector('.d8-denovo').onclick = de;
+      const pl = ov.querySelector('.d8-pular');
+      if (pl) pl.onclick = () => { pl.onclick = null; encerra(); const t0 = R.t0; delete R.t0; resolve(Object.assign(R, { tempo: Math.round((performance.now() - t0) / 1000), bpm: 150, bpmFinal: 150, vida: 8, derrotas: nD, pulou: true })); };   // (v30) o pior estado
       if (BOT()) setTimeout(de, 10);
     };
     const abertura = async () => {
@@ -753,7 +778,7 @@ function start(root, opts) {
         ouvinte = (k) => fim(k);
         setTimeout(() => fim(null), (BOT() ? .02 : segura * lentoK()) * 1000);
       });
-      if (cedo) { popTxt(t.rot.cedo, 'mal'); linha(t.cedoPesado, 'mal'); kAnim = { nome: 'pesado', f: KR.pesado.segura, play: true, fps: 40, fim: guarda }; await espera(250); leva(18); return; }
+      if (cedo) { erros.pesado++; popTxt(t.rot.cedo, 'mal'); linha(t.cedoPesado, 'mal'); kAnim = { nome: 'pesado', f: KR.pesado.segura, play: true, fps: 40, fim: guarda }; await espera(250); leva(18); return; }
       linha(t.tell.desce, 'tell');
       const dur = (fase === 1 ? .62 : .5) * (lido ? 1.2 : 1) * lentoK();
       kAnim = { nome: 'pesado', f: KR.pesado.segura, play: true, ate: KR.pesado.impacto, fps: (KR.pesado.impacto - KR.pesado.segura) / dur };
@@ -957,13 +982,22 @@ function start(root, opts) {
     };
 
     requestAnimationFrame(loop);
+    const treinaCirculo = async () => {
+      await espera(500); linha(t3.tr0, 'ler'); await espera(1900);
+      for (let i = 0; i < 5 && !acabou; i++) {
+        const r = await anel('ele', 1.3, [{ k: 'agora', rot: t.agora, cls: 'agora' }]), j = julga(r.err, .17);
+        if (j === 'perfeito' || j === 'bom') { popTxt(t.rot[j], 'bom'); linha(t3.trOk, 'ler'); break; }
+        popTxt(j === 'cedo' ? t.rot.cedo : t.rot.tarde, 'mal'); linha(j === 'cedo' ? t3.trCedo : t3.trTarde, 'ler'); await espera(1500);
+      }
+      erros.cedo = erros.tarde = erros.pesado = 0; await espera(1500);
+    };
     const go = () => {
       $('.d8-regras').remove();
       tocaLoop('musica-loop', maior ? .3 : .42).then((h) => { musica = h; });
       if (maior) tocaLoop('tambores-furia-loop', .22).then((h) => { furia = h; });
-      (maior ? maiorLuta : kronk)();
+      if (!maior && !opts.derrotas && !BOT()) treinaCirculo().then(kronk); else (maior ? maiorLuta : kronk)();
     };
-    $('.d8-go').onclick = go;
+    $('.d8-go').onclick = go; if (querIr && !BOT() && !opts.derrotas) go();
     if (BOT() || opts.derrotas) setTimeout(go, 10);   // (v21) depois de cair, volta direto à areia
   });
 }

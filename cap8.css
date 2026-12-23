@@ -385,3 +385,10 @@ body.fx-sol::before { background: radial-gradient(ellipse at 70% 18%, rgba(255,2
 }
 @media (max-height: 480px) and (orientation: landscape) { .ev-seta { bottom: 27vh; } .j8-ev .j8-linha { bottom: 11vh; } }
 @media (prefers-reduced-motion: reduce) { .ev-seta { animation: none; } .j8-ev[data-fase="alto"] .ev-seta { transform: rotate(180deg); } }
+
+/* ---------- v30 · a derrota ensina; seguir a história */
+.d8-licao { color: var(--frost); font-size: 18px; line-height: 1.5; max-width: 34ch; margin: 0 auto 22px; }
+.d8-seguir { margin-top: 26px; display: grid; justify-items: center; gap: 4px; }
+.d8-pular { font-family: var(--serif-d); font-size: 16px; letter-spacing: .06em; min-height: 44px; padding: 8px 16px; background: none; border: 0; border-bottom: 1px solid rgba(242,220,192,.4); color: var(--areia); cursor: pointer; }
+.d8-pular:hover, .d8-pular:focus-visible { color: var(--gold-hot); border-color: var(--gold-hot); } .d8-seguir small { color: var(--mist); font-size: 14px; }
+@media (max-height: 480px) and (orientation: landscape) { .d8-licao { margin-bottom: 12px; font-size: 16px; } .d8-seguir { margin-top: 12px; } }
