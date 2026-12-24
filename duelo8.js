@@ -29,6 +29,17 @@ const BOT = () => !!window.__JOGO_BOT;
 const TOQUE = !!(window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
 const semSeta = (x) => (typeof x === 'string' ? x.replace(/[↑↓] ?/g, '') : Array.isArray(x) ? x.map(semSeta) : x && typeof x === 'object' ? Object.fromEntries(Object.entries(x).map(([k, v]) => [k, semSeta(v)])) : x);   // (v26) no toque, nenhum texto fala de tecla
 
+// (v32) as vozes da luta. Arquivo que não existe só não toca. O Kronk só fala depois do primeiro "Assobio" (fase 3); a Laura, antes.
+const LEG = {
+  pt: { 'kronk-corte-pequeno': 'CORTE PEQUENO.', 'kronk-ficar': 'ASSOBIO CORTAR. KRONK FICAR.', 'kronk-sangrar': 'ASSOBIO SANGRAR.', 'kronk-parar': 'ASSOBIO PARAR HOJE.', 'kronk-ninguem-passar': 'NINGUÉM PASSAR.', 'kronk-sem-som': 'NUM TER MAIS SOM.',
+    'laura-comeco': 'É você, o do pátio.', 'laura-comeco-b': 'Ele olhou para você daqui.', 'laura-comeco-c': 'Então vem.', 'laura-ombro': 'O ombro te entrega.', 'laura-ombro-b': 'Primeiro o ombro. Depois a maça.',
+    'laura-de-pe': 'De pé, Laura.', 'laura-de-pe-b': 'Aqui, não. Eles estão olhando.', 'laura-palavra': 'Essa palavra, de novo.', 'laura-palavra-b': 'É assim que vocês me chamam?', 'laura-chao': 'Fica no chão.' },
+  en: { 'kronk-corte-pequeno': 'SMALL CUT.', 'kronk-ficar': 'WHISTLE CUT. KRONK STAY.', 'kronk-sangrar': 'WHISTLE BLEED.', 'kronk-parar': 'WHISTLE STOP TODAY.', 'kronk-ninguem-passar': 'NOBODY PASS.', 'kronk-sem-som': 'NO MORE SOUND.',
+    'laura-comeco': 'You’re the one from the yard.', 'laura-comeco-b': 'He looked at you from here.', 'laura-comeco-c': 'Come, then.', 'laura-ombro': 'Your shoulder gives you away.', 'laura-ombro-b': 'Shoulder first. Then the mace.',
+    'laura-de-pe': 'On your feet, Laura.', 'laura-de-pe-b': 'Not here. They’re watching.', 'laura-palavra': 'That word again.', 'laura-palavra-b': 'Is that what you call me?', 'laura-chao': 'Stay down.' },
+};
+const GRITO = { 'kronk-apanha1': 1.2, 'kronk-apanha2': 1.13, 'kronk-esquiva': .94, 'kronk-golpe': 1.42, 'kronk-pesado': 2.26, 'kronk-mata2': 2.47, 'kronk-respira2': 1.66 };
+
 const TX = {
   pt: {
     tK: 'O Grakh da maça', sK: 'Ler, aguentar, derrubar', tM: 'O Maior', sM: 'Ficar de pé. Chamar as rajadas.',
@@ -359,7 +370,7 @@ function start(root, opts) {
     const bgG = assa(bg, 'grayscale(1) contrast(1.25)');
     // aquece o que o golpe final usa, durante a introdução
     { const fila = [].concat(Object.values(kpimg), Object.values(mimg)); const aquece = () => { const im = fila.shift(); if (im) { claro(im); setTimeout(aquece, 60); } }; setTimeout(aquece, 400); }
-    if (A && A.buf) ['acerta-leve', 'kronk-apanha1', 'kronk-apanha2', 'kronk-esquiva', 'kronk-golpe', 'kronk-mata2', 'kronk-pesado', 'kronk-respira2', 'tambores-furia-loop', 'musica-loop'].forEach((n) => A.buf(DA + n + '.mp3'));
+    if (A && A.buf) ['acerta-leve', 'kronk-apanha1', 'kronk-apanha2', 'kronk-esquiva', 'kronk-golpe', 'kronk-mata2', 'kronk-pesado', 'kronk-respira2', 'tambores-furia-loop', 'musica-loop'].concat(maior ? ['laura-soltem', 'laura-soltem-tremido'] : Object.keys(LEG.pt).concat('kronk-assobio', 'laura-sangue', 'laura-lamina')).forEach((n) => A.buf(DA + n + '.mp3'));
     if (A && A.buf) ['corte', 'escudo-impacto-1', 'escudo-impacto-2', 'golpe-ar', 'virote-impacto', 'virotes', 'espada-desembainha'].forEach((n) => A.buf('assets/audio/sfx/' + n + '.mp3'));
 
     // ------------------------------------------------------------ estado
@@ -392,7 +403,33 @@ function start(root, opts) {
 
     // ------------------------------------------------------------ som
     const sfx = (n, v = .7, r) => A && A.sfx && A.sfx(n, v, r);
-    const grunhe = (n, v = .8) => { if (A && A.ctx && A.on) A.once(DA + n + '.mp3', v); };
+    // (v32) uma boca de cada vez: o rosnado não sai por cima da fala, e a fala espera o rosnado acabar
+    const VOZ = { quem: null, fim: 0, livre: 0, ditas: {}, no: null, vez: 0, grito: 0 };
+    const grunhe = (n, v = .8) => {
+      if (!(A && A.ctx && A.on)) return;
+      if (GRITO[n]) { if (VOZ.quem === 'kronk') return; VOZ.grito = performance.now() + GRITO[n] * 1000; }
+      A.once(DA + n + '.mp3', v);
+    };
+    // certa: a história pede a fala ali, então ela espera a vez. As outras só saem com 5 s de folga, e uma vez por luta
+    const fala = async (n, o = {}) => {
+      if (BOT() || !A || !A.ctx || !A.buf || A.narr) return;
+      const quem = n.startsWith('laura') ? 'laura' : 'kronk';
+      if (!o.certa && (VOZ.quem || VOZ.ditas[n] || performance.now() < VOZ.livre)) return;
+      if (VOZ.quem) { if (!o.certa) return; await calou(); }
+      const vez = ++VOZ.vez; VOZ.quem = quem;
+      const solto = () => { if (VOZ.vez === vez) VOZ.quem = null; };
+      const b = await A.buf(DA + n + '.mp3'); if (!b || VOZ.vez !== vez) return solto();
+      await new Promise((r) => setTimeout(r, Math.max(o.atraso || 0, VOZ.grito + 120 - performance.now())));
+      if (VOZ.vez !== vez) return;
+      VOZ.ditas[n] = true;
+      if (LEG[lang][n] && !o.semLegenda) linha('— ' + LEG[lang][n], 'fala ' + quem);
+      const s = A.ctx.createBufferSource(), g = A.ctx.createGain(); s.buffer = b; g.gain.value = 1; s.connect(g); g.connect(A.master); s.start(); VOZ.no = s; A.duck(true);
+      await new Promise((r) => setTimeout(r, b.duration * 1000));
+      if (VOZ.vez !== vez) return;
+      VOZ.no = null; A.duck(false); VOZ.livre = performance.now() + 5000; solto();
+    };
+    const calou = async () => { let n = 0; while (VOZ.quem && !acabou && n++ < 120) await new Promise((r) => setTimeout(r, 50)); };
+    const cala = () => { VOZ.vez++; VOZ.quem = null; if (VOZ.no) { try { VOZ.no.stop(); } catch (e) {} VOZ.no = null; A.duck(false); } };
     let musica = null, furia = null;
     const tocaLoop = (n, v) => (A && A.ctx && A.loop ? A.loop(DA + n + '.mp3', v, 2.5).then((h) => { if (acabou && h) A.stop(h, .5); return h; }) : Promise.resolve(null));
     let batT = 0;
@@ -641,13 +678,13 @@ function start(root, opts) {
         if (x >= escudoHP) { x -= escudoHP; escudoUp = false; escudoHP = 0; tonta = true; linha(t.escudoQuebra, 'mal'); MOM.escudo(true); sfx('escudo-impacto-2', 1); shake = .8; }
         else { escudoHP -= x; x = 0; linha(t.escudoAbsorve); MOM.escudo(true); sfx('escudo-impacto-1', .9); shake = .35; }
       }
-      if (x > 0) { vida = Math.max(0, vida - x); R.marcas++; R.golpesRecebidos++; MOM.marca(); sfx('escudo-impacto-2', .9); shake = .6; flash = .6; bpm += 7; if (txt) linha(txt, 'mal'); popTxt(t.rot.marca, 'mal'); }
+      if (x > 0) { vida = Math.max(0, vida - x); R.marcas++; R.golpesRecebidos++; MOM.marca(); sfx('escudo-impacto-2', .9); shake = .6; flash = .6; bpm += 7; if (txt) linha(txt, 'mal'); popTxt(t.rot.marca, 'mal'); if (fase === 3 && !maior && vida > 0) fala('kronk-sangrar', { atraso: 500 }); }
     };
     const perdeu = () => vida <= 0;
     const derrota = async () => {
-      perdido = true; menu.innerHTML = ''; ring = null; pose(limg.caida ? 'caida' : 'atingido', 999); faixasAlvo = 1; cinza = 1; lento = .6; flash = 1;
+      perdido = true; cala(); menu.innerHTML = ''; ring = null; pose(limg.caida ? 'caida' : 'atingido', 999); faixasAlvo = 1; cinza = 1; lento = .6; flash = 1;
       sangue(LX + 30, CHAO - LH * .5, 50, -1, 1.1); empurra(CL, -60, 900, 30, -.2);
-      linha(maior ? t.perdeuM : t.perdeu, 'cena'); await espera(1900);
+      linha(maior ? t.perdeuM : t.perdeu, 'cena'); if (!maior && fase === 3) { await espera(500); await fala('kronk-sem-som', { certa: true, atraso: 500 }); await espera(500); } else await espera(1900);
       const ov = document.createElement('div'); ov.className = 'd8-regras d8-perdeu';
       const nD = (opts.derrotas || 0) + 1, pior = Math.max(erros.cedo, erros.tarde, erros.pesado);
       const licao = !pior ? t3.dNada : erros.pesado === pior && !maior ? t3.dPesado(pior) : erros.cedo === pior ? t3.dCedo(pior) : t3.dTarde(pior);
@@ -708,7 +745,7 @@ function start(root, opts) {
         linha(t.frase(revelado.map((x) => t.nomeGolpe[x] || x).join(', ')), 'ler'); await espera(1300); return;
       }
       if (k === 'escudo' || k === 'manter') { if (!escudoUp) { escudoUp = true; escudoHP = 30; bpm += 5; linha(t.escudoUp); } else { bpm += 4; linha(t.escudoMantem); } pose('escudo', 1); sfx('escudo-impacto-1', .4); await espera(800); return; }
-      if (k === 'rodear') { rodeando = true; R.rodeou = true; bpm += 3; linha(t.rodear, 'ler'); await espera(900); return; }
+      if (k === 'rodear') { rodeando = true; R.rodeou = true; bpm += 3; linha(t.rodear, 'ler'); fala('kronk-ninguem-passar', { atraso: 250 }); await espera(900); return; }
       if (k === 'soltar') {
         bpm += 4; const r = await anel('eu', .8, [{ k: 'agora', rot: t.agora, cls: 'agora' }]);
         const j = julga(r.err, .14 * janelaK());
@@ -734,6 +771,7 @@ function start(root, opts) {
         else if (k === 'perna') { pernaT = 2; linha(t.acertoPerna); }
         else if (k === 'torso') linha(t.acertoTorso);
         else linha(t.acertos[Math.floor(Math.random() * t.acertos.length)]);
+        if (fase === 3) fala(k === 'torso' || (k === 'corte' && j === 'perfeito') ? 'kronk-ficar' : 'kronk-corte-pequeno', { atraso: 300 });
       } else {
         MOM.erroDela(k === 'perna' ? 'baixo' : 'golpe'); sfx('golpe-ar', .6); popTxt(j === 'nada' ? t.rot.tarde : t.rot[j] || t.rot.defende, 'mal'); anima('esquiva').then(guarda); grunhe('kronk-esquiva', .55); linha(t.erro);
         if (pesoT > 0) { await espera(600); empurra(CE, -60, 300); leva(10, t.pesoCastiga); }
@@ -743,14 +781,14 @@ function start(root, opts) {
     const golpeLamina = async () => {
       lamina = 0; bpm += 10; faixasAlvo = 1; lento = .5; cinza = .5;
       if (lamImg) { const ov = document.createElement('div'); ov.className = 'd8-ult'; ov.innerHTML = `<img src="${lamImg.src}" alt=""><b>${t.lamina}</b>`; root.querySelector('.d8').appendChild(ov); sfx('espada-desembainha', .9); await espera(1300); ov.classList.add('sai'); setTimeout(() => ov.remove(), 500); }
-      for (const l of t.laminaVai) { linha(l, 'cena'); await espera(900); }
+      linha(t.laminaVai[0], 'cena'); await espera(900); linha(t.laminaVai[1], 'cena'); if (fase < 3) fala('laura-lamina', { certa: true }); await espera(900); await calou();
       const r = await anel('ele', 1.0, [{ k: 'agora', rot: t.lamina, cls: 'agora' }]);
       const j = julga(r.err, .12 * janelaK());
       const dano = j === 'perfeito' ? 40 : j === 'bom' ? 28 : 12;
       MOM.golpeDela(true); soco(.1, KX - 80, CHAO - KH * .45, .22); sfx('corte', 1); grunhe('kronk-apanha2', .9); sangue(KX - 40, CHAO - KH * .5, 70, 1, 1.4); flash = .3; shake = .8;
       hp = Math.max(1, hp - dano); anima('apanha').then(guarda); R.lamina = (R.lamina || 0) + 1;
       popTxt(j === 'perfeito' ? t.rot.perfeito : j === 'bom' ? t.rot.bom : t.rot.defende, j === 'perfeito' || j === 'bom' ? 'bom' : 'meio');
-      linha(j === 'perfeito' ? t.laminaAcerta : j === 'bom' ? t.laminaMeio : t.laminaPouco);
+      linha(j === 'perfeito' ? t.laminaAcerta : j === 'bom' ? t.laminaMeio : t.laminaPouco); if (fase === 3) fala(j === 'perfeito' || j === 'bom' ? 'kronk-ficar' : 'kronk-corte-pequeno', { atraso: 300 });
       await espera(1100); faixasAlvo = 0; lento = 1;
     };
 
@@ -762,11 +800,12 @@ function start(root, opts) {
       const r = await anel('eu', dur, [{ k: 'escudo', rot: SE + t.escudo }, { k: 'lateral', rot: SL + t.lateral }], 'escudo');
       kSolta('golpe');
       const jan = (r.k === 'lateral' ? .07 : .15 * (escudoUp ? 1.8 : 1)) * janelaK() * (lido ? 1.3 : 1), j = julga(r.err, jan);
-      if ((j === 'perfeito' || j === 'bom') && r.k === 'escudo') { MOM.escudo(false); sfx('escudo-impacto-1', .8); popTxt(t.rot.segurou, 'bom'); linha(t.segurou); bpm += escudoUp ? 1 : 2; R.respostas++; ganha(j === 'perfeito' ? 10 : 5); }
+      if ((j === 'perfeito' || j === 'bom') && r.k === 'escudo') { MOM.escudo(false); sfx('escudo-impacto-1', .8); popTxt(t.rot.segurou, 'bom'); linha(t.segurou); if (fase < 3 && !treino) fala(fase === 1 ? 'laura-ombro' : 'laura-ombro-b', { atraso: 500 }); bpm += escudoUp ? 1 : 2; R.respostas++; ganha(j === 'perfeito' ? 10 : 5); }
       else if (j === 'perfeito' && r.k === 'lateral') { MOM.lateral(); sfx('golpe-ar', .6); popTxt(t.rot.passou, 'bom'); linha(t.passou); R.respostas++; ganha(12); }
       else { popTxt(j === 'cedo' ? t.rot.cedo : t.rot.tarde, 'mal'); leva(fase === 3 ? 12 : 10, t.marca[Math.floor(Math.random() * 3)]); }
     };
     const golpePesado = async (lido) => {
+      if (fase === 3 && !rodeando) { fala('kronk-parar'); await calou(); }   // a promessa sai inteira antes de a maça subir
       const rapido = fase >= 2 || rodeando;
       linha(rapido ? t.tell.pesadoRapido : t.tell.pesado, 'tell'); empurra(CE, 34, 1600, 0, .07); grunhe('kronk-pesado', .75);
       await anima('pesado', { ate: KR.pesado.segura, fps: 22 });
@@ -790,7 +829,7 @@ function start(root, opts) {
         await espera(650);
         if (fimPronto) { await fim(); return; }
         const dano = rodeando ? 24 : 14;
-        MOM.golpeDela(true); sfx('corte', .8); grunhe('kronk-apanha1', .8); hp = Math.max(1, hp - dano); shake = .35; anima('apanha').then(guarda); linha(t.contraGolpe);
+        MOM.golpeDela(true); sfx('corte', .8); grunhe('kronk-apanha1', .8); hp = Math.max(1, hp - dano); shake = .35; anima('apanha').then(guarda); linha(t.contraGolpe); if (fase === 3) fala('kronk-ficar', { atraso: 300 });
       } else if ((j === 'perfeito' || j === 'bom') && r.k === 'escudo') { MOM.escudo(true); sfx('escudo-impacto-2', .9); shake = .3; popTxt(t.rot.segurou, 'meio'); linha(t.segurouPesado); bpm += escudoUp ? 3 : 7; R.respostas++; ganha(6); }
       else { popTxt(j === 'cedo' ? t.rot.cedo : t.rot.tarde, 'mal'); leva(18, t.marca[Math.floor(Math.random() * 3)]); }
     };
@@ -840,31 +879,31 @@ function start(root, opts) {
     };
     const cena = async (linhas, ms = 1500) => { menu.innerHTML = ''; for (const l of linhas) { linha(l, 'cena'); await espera(ms); } };
     const fim = async () => {
-      faixasAlvo = 1; lento = .4; cinza = .7;
+      cala(); faixasAlvo = 1; lento = .4; cinza = .7;
       MOM.lateral(); await espera(500);
       pose('golpe', 3); sfx('corte', .9); MOM.golpeDela(true); soco(.12, KX - 60, CHAO - KH * .35, .25); flash = .3; shake = .7;
       await cena(t.fim, 1700);
       lento = 1; areia(KX, 40, 1.6); shake = .9; hp = 0;
       sangue(KX - 30, CHAO - KH * .3, 60, 1, 1.3); grunhe('kronk-mata2', .9);
       await anima('cai', { fps: 18 });
-      await espera(600); faixasAlvo = 0;
+      await espera(500); await fala('laura-chao', { certa: true, atraso: 200 }); await espera(300); faixasAlvo = 0;
       fecha();
     };
 
     const kronk = async () => {
-      linha(t.intro); await espera(1200); await abertura();
+      linha(t.intro); fala('laura-comeco' + ['', '-b', '-c'][Math.min(2, opts.derrotas || 0)], { atraso: 500 });   // (v33) quem cai e volta ouve outra await espera(1200); await calou(); await abertura();
       while (!acabou && !perdido) {
-        await turnoDela(); if (acabou) return; if (perdeu()) return derrota();
+        await turnoDela(); await calou(); if (acabou) return; if (perdeu()) return derrota();
         if (fase === 1 && hp <= HPMAX * .6) {
           fase = 2;
           kAnim = { nome: 'pesado', f: 0, play: true, fps: 30 };
           grunhe('kronk-mata2', .9); if (!furia) tocaLoop('tambores-furia-loop', .32).then((h) => { furia = h; });
           await cena(t.fase2.slice(0, 2), 1400); pose('atingido', 1.5); flash = 1; shake = 1; sfx('escudo-impacto-2', 1); sangue(LX + 30, CHAO - LH * .62, 46, -1, 1.1); mancharTela();
           vida = Math.max(1, vida - 6); base = 78; bpm = Math.max(bpm, 82); R.golpesRecebidos++; guarda();
-          await cena(t.fase2.slice(2), 1500);
-        } else if (fase === 2 && hp <= HPMAX * .25) { fase = 3; await cena(t.fase3, 1500); }
+          linha(t.fase2[2], 'cena'); fala('laura-sangue', { certa: true }); await espera(1500); await calou(); await cena(t.fase2.slice(3), 1500);
+        } else if (fase === 2 && hp <= HPMAX * .25) { fase = 3; await cena(t.fase3.slice(0, 2), 1500); linha(t.fase3[2], 'cena'); fala('kronk-assobio', { certa: true, semLegenda: true, atraso: 450 }); await espera(1500); await calou(); await espera(700); fala(opts.derrotas ? 'laura-palavra-b' : 'laura-palavra', { certa: true }); await calou(); }
         if (fase === 3 && hp <= HPMAX * .1 && !fimPronto) { fimPronto = true; linha(t.fimPronto, 'ler'); }
-        await turnoDele(); if (acabou) return; if (perdeu()) return derrota();
+        await turnoDele(); if (vida > 0 && vida < VMAX * .3) fala(VOZ.ditas['laura-de-pe'] ? 'laura-de-pe-b' : 'laura-de-pe', { atraso: 300 }); if (!perdeu()) await calou(); if (acabou) return; if (perdeu()) return derrota();
       }
     };
 
@@ -943,8 +982,8 @@ function start(root, opts) {
           const r = await anel('ele', .85, [{ k: 'agora', rot: t.agora, cls: 'agora' }]); const j = julga(r.err, .15 * janelaK());
           if (j === 'perfeito' || j === 'bom') { cegoT = 2; CE.hit = .6; areia(KX - 40, 30, 1.2); popTxt(t.est.cego, 'bom'); linha(t.areiaOk); } else { popTxt(t.rot[j] || t.rot.tarde, 'mal'); linha(t.areiaMal, 'mal'); }
         }
-        else if (k === 'tremido') { R.deslizes++; linha(t.chamouTremido, 'mal'); atrasada = true; await espera(700); }
-        else { await rajada(true); semFlecha = 0; }
+        else if (k === 'tremido') { R.deslizes++; linha(t.chamouTremido, 'mal'); fala('laura-soltem-tremido', { certa: true }); atrasada = true; await espera(700); }
+        else { await fala('laura-soltem', { certa: true }); await rajada(true); semFlecha = 0; }
         if (acabou) return;
         if (semFlecha >= 2 && hp < HPMAX) { hp = Math.min(HPMAX, hp + .25); linha(t.fechaM, 'mal'); CE.hit = .4; semFlecha = 0; }
         aberto = false;
@@ -970,12 +1009,12 @@ function start(root, opts) {
     };
 
     const encerra = () => {
-      if (acabou) return; acabou = true; removeEventListener('keydown', onKey);
+      if (acabou) return; acabou = true; cala(); removeEventListener('keydown', onKey);
       if (A && A.stop) { if (musica) A.stop(musica, 1.5); if (furia) A.stop(furia, 1); }
     };
 
     const fecha = () => {
-      if (acabou) return; acabou = true; removeEventListener('keydown', onKey);
+      if (acabou) return; acabou = true; cala(); removeEventListener('keydown', onKey);
       if (A && A.stop) { if (musica) A.stop(musica, 2.5); if (furia) A.stop(furia, 1.5); }
       R.tempo = Math.round((performance.now() - R.t0) / 1000); delete R.t0; R.bpmFinal = Math.round(bpm); R.bpm = R.bpmFinal; R.vida = Math.round(100 * vida / VMAX); R.derrotas = opts.derrotas || 0;
       setTimeout(() => resolve(R), BOT() ? 10 : 900);
@@ -991,7 +1030,9 @@ function start(root, opts) {
       }
       erros.cedo = erros.tarde = erros.pesado = 0; await espera(1500);
     };
+    let foi = false;
     const go = () => {
+      if (foi) return; foi = true;
       $('.d8-regras').remove();
       tocaLoop('musica-loop', maior ? .3 : .42).then((h) => { musica = h; });
       if (maior) tocaLoop('tambores-furia-loop', .22).then((h) => { furia = h; });

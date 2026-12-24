@@ -22,7 +22,27 @@ body[data-zona="laranjal"], body[data-zona="noite"] { --accent: var(--turq); }
 body[data-zona="laranjal"] .gloss, body[data-zona="noite"] .gloss { color: var(--turq); }
 #resumo { background: radial-gradient(ellipse at 30% 20%, rgba(184,56,47,.16), transparent 60%), rgba(12,8,7,.95); }
 .rsfrase { font-family: var(--serif); font-style: italic; font-size: clamp(20px, 2vw, 26px); line-height: 1.45; color: var(--frost); max-width: 34em; margin: 0 0 22px; }
-#cover::after { background-position: 60% 30%; }
+html, body { overscroll-behavior: none; }   /* (v32) deslizar para trás não sai do livro */
+/* (v32) a capa: em pé, a Laura inteira no meio e o texto embaixo; no PC e deitado, ela à direita e o texto à esquerda */
+#cover::after { background-position: 60% 0; }
+#cover .ic.lang { left: auto; }
+#cover .cvin { max-width: min(560px, 44vw); }
+#cover .hint { max-width: 34em; font-size: 15px; line-height: 1.45; color: #cbbfb0; }
+@media (orientation: portrait) {
+  #cover { --hc: 74vh; }
+  #cover::after { height: var(--hc); background-size: auto var(--hc); background-position: max(calc(50vw - .658 * 1.776 * var(--hc)), calc(100vw - 1.776 * var(--hc))) 0; }
+  #cover::before { background: linear-gradient(0deg, #120c0b 0%, #120c0b 27%, rgba(18,12,11,.86) 42%, rgba(18,12,11,.35) 58%, rgba(18,12,11,0) 70%); }
+  #cover .cvin { max-width: 560px; }
+  #cover { padding-bottom: clamp(24px, 6vh, 90px); }
+}
+@media (orientation: landscape) { #cover::before { background: linear-gradient(90deg, rgba(14,10,9,.94) 0%, rgba(14,10,9,.68) 36%, rgba(14,10,9,0) 60%); } }
+@media (orientation: portrait) and (max-width: 500px) {
+  #cover h1 { font-size: 52px; } #cover .sub { margin: 4px 0 14px; } #cover .eyebrow { font-size: 11px; letter-spacing: .13em; } #cover .cvbtns { display: flex; gap: 10px; } #cover .cvbtns .cta { margin: 0; padding: 14px 16px; font-size: 14px; letter-spacing: .06em; white-space: nowrap; } #cover .cvbtns .cta[hidden] { display: none; } #cover .cvbtns .cta:only-of-type, #cover .cvbtns .cta[hidden] + .cta { padding: 14px 30px; font-size: 16px; } #cover .lede { font-size: 18px; line-height: 1.4; margin: 0 0 20px; } #cover .hint { margin-top: 16px; font-size: 14px; }
+}
+@media (max-height: 480px) and (orientation: landscape) {
+  #cover { padding-bottom: 18px; align-items: center; } #cover .cvin { max-width: 47vw; }
+  #cover h1 { font-size: 46px; } #cover .eyebrow { font-size: 10.5px; margin: 0 0 6px; } #cover .sub { margin: 2px 0 8px; font-size: 14px; } #cover .lede { font-size: 16px; line-height: 1.35; margin: 0 0 12px; } #cover .cta { padding: 9px 24px; font-size: 14px; } #cover .hint { margin-top: 10px; font-size: 13px; line-height: 1.35; }
+}
 
 /* ---------- o aperto: o coração (pulso) e o peso das mentiras, nas bordas da tela ---------- */
 #aperto { position: fixed; inset: 0; pointer-events: none; z-index: 2;

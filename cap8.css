@@ -104,6 +104,7 @@ body.dispara #aperto { animation: aperta8 calc(60s / 120) ease-in-out infinite; 
 .d8-log p:last-child { color: var(--frost); animation: surge .5s ease both; }
 .d8-log p.tell { font-style: italic; color: var(--areia); }
 .d8-log p.tell:last-child { color: #f3dcae; }
+.d8-log p.fala.kronk, .d8-log p.fala.kronk:last-child { font-family: var(--serif-d); letter-spacing: .1em; color: #f0b48a; }
 .d8-log p.ler { color: #cfd9e6; font-style: italic; }
 .d8-log p.mal:last-child { color: #ffb0a5; }
 .d8-log p.cena:last-child { font-family: var(--serif); font-size: clamp(18px, 1.8vw, 22px); }
@@ -392,3 +393,9 @@ body.fx-sol::before { background: radial-gradient(ellipse at 70% 18%, rgba(255,2
 .d8-pular { font-family: var(--serif-d); font-size: 16px; letter-spacing: .06em; min-height: 44px; padding: 8px 16px; background: none; border: 0; border-bottom: 1px solid rgba(242,220,192,.4); color: var(--areia); cursor: pointer; }
 .d8-pular:hover, .d8-pular:focus-visible { color: var(--gold-hot); border-color: var(--gold-hot); } .d8-seguir small { color: var(--mist); font-size: 14px; }
 @media (max-height: 480px) and (orientation: landscape) { .d8-licao { margin-bottom: 12px; font-size: 16px; } .d8-seguir { margin-top: 12px; } }
+
+/* ---------- v33 · cenas vivas (cenas8.js) */
+.cv-poco { opacity: 0; object-fit: fill !important; } #mg.j8.roda.poco .j8-num { display: none; } #mg.j8.roda.poco .j8-linha p { max-width: 27em; background: none; text-shadow: 0 1px 10px #000, 0 0 4px #000; font-size: clamp(19px, 1.9vw, 25px); }
+#mg.escuro8 { background: #000; } .cv-escuro { position: absolute; inset: 0; background: #000; overflow: hidden; } .cv-escuro.sai { opacity: 0; transition: opacity .6s; }
+.cv-escuro video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 45%; }
+.cv-pular { position: absolute; right: 18px; bottom: calc(18px + env(safe-area-inset-bottom, 0px)); width: auto; padding: 10px 18px; border-radius: 2px; font-family: var(--sans); font-size: 13px; letter-spacing: .1em; opacity: 0; pointer-events: none; transition: opacity .6s; } .cv-pular.on { opacity: .75; pointer-events: auto; }

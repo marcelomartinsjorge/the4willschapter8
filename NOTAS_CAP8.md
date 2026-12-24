@@ -442,3 +442,22 @@ Documento: `claude/CAP8_AUDITORIA_DIALOGOS_HUD_E_JOGOS.md` (Passagem 3, com toda
 ## v31 (23/12/2026) · fins de conversa e vícios
 - Lista completa, com antes e depois: `CAP8_FINS_DE_CONVERSA_E_VICIOS_v31.md`, no Projeto. A v30 não foi publicada; a v31 traz as duas.
 - a07: a caixa vazia do oficial no portão (Lei do Portão, aprovada no Cap. XI).
+
+## v32 (24/12/2026) · capa, A Pira e as vozes da luta
+- "A Pira" no feminino, em 8 linhas do português. O inglês não mudou.
+- Capa no padrão do Projeto (`PADRAO_DAS_CAPAS…`): instrução de PC e de toque (`coverHint`, por `LEVE`), Laura no meio no celular em pé (`f` = 0,658, meio do corpo; `r` = 1,776; altura 74vh), inteira no PC e deitado, botão de idioma no canto direito.
+- Inglês como idioma principal também na descrição da página e nos rótulos dos botões, que agora trocam com o idioma.
+- Avançar: deslizar vale na tela toda; deslizar, →, Espaço e Enter também acionam o "Continuar". `porTab`: com Tab, Enter e Espaço ficam com o botão em foco. `overscroll-behavior: none`.
+- **Vozes no duelo do Kronk** (`duelo8.js`, `VOZ`/`fala`/`calou`/`cala`): uma boca de cada vez. Quem chega com a boca ocupada não fala. 5 s de folga entre falas comuns, cada uma uma vez por luta. O rosnado do Kronk não sai por cima da fala dele, e a fala espera o rosnado acabar. O golpe seguinte só é anunciado depois da fala. Falas do Kronk só a partir do "Assobio" (fase 3).
+- Arquivos em `assets/audio/duelo/`: seis `kronk-*.mp3` do Marcelo, com o silêncio das pontas cortado e o volume igualado (−16 LUFS). Arquivo que não existe só não toca, e a legenda dele não aparece.
+- A Laura já tem lugar para `laura-comeco`, `-ombro`, `-sangue`, `-lamina`, `-de-pe`, `-palavra`, `-chao`, e no Maior `-soltem` e `-soltem-tremido` (ver CAP8_FALAS_DA_LAURA_NO_DUELO_v1_PROPOSTAS.md, no Projeto). Gravadas na v33.
+- Texto: a04 (perguntar), a07 (dois mil) e b01 (recriminar). Lista em CAP8_v32_APLICADO.md, no Projeto.
+- Duelo: a luta podia começar duas vezes com dois toques rápidos no "À areia" (`foi`).
+
+## v33 (24/12/2026) · as vozes da Laura e duas cenas vivas
+- A v32 não foi publicada: a v33 traz as duas.
+- **Vozes:** `kronk-ficar` e 14 arquivos da Laura, com volume igualado (Laura −18 LUFS; `soltem` −15; Kronk −16). As opções B e C também tocam: `laura-comeco` na 1ª luta, `-b` na 2ª, `-c` da 3ª em diante; `laura-ombro` na fase 1, `-b` na 2; `laura-de-pe` primeiro, `-b` se ela seguir quase caindo; `laura-palavra` na 1ª luta, `-b` depois de uma derrota.
+- **`cenas8.js`** (peça separada; sem ela o capítulo volta ao que era):
+  - `poco` (d04): as quatro imagens do Marcelo, **viradas de cabeça para baixo**: assim o reflexo fica de pé e as mãos são as da Laura, vistas por ela. `d04-poco` é o poço sem o reflexo; `d04-agua0` a `4` são só a água. Entra depois da primeira volta da roda; o jogo, a regra das 12 voltas e os textos são os mesmos. Se uma imagem não carregar, vale o jogo antigo.
+  - `escuro` (antes da f08, campo `viva` da página): usa `f-maior.mp4`. O escuro é filtro CSS (brilho e contraste) que cede a cada batida. Toca uma vez por leitura (`st.feitos['viva:f08']`), tem Pular, e segue sozinho se o vídeo não carregar.
+- Nenhum texto mudou.

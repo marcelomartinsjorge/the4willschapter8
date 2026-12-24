@@ -169,6 +169,8 @@ function roda(root, o) {
     const img = await load(o.img), CHEIO = 12, LEMBRA = o.lembra || [];   // (v21) a cada três voltas, uma lembrança do Simon
     let lembrou = 0;
     let ang = 0, vel = 0, voltas = 0, meia = 0, parado = 0, comecou = false, fim = false, last = performance.now(), tranco = 0, baldeSoou = false;
+    const poco = window.CENAS8 && !BOT() ? await window.CENAS8.poco(S, o) : null; if (poco) root.classList.add('poco');   // (v33)
+    last = performance.now();
     const h = segurar(S.p, () => {});
     const range = () => sfx(o, 'rangido-roda', .55, () => { o.A && o.A.tone && (o.A.tone(180, .45, 'sawtooth', .025, 0, .7), o.A.hiss(.4, 900, 4, .03)); });
     // (v27) a roda é feita da madeira da própria foto
@@ -236,15 +238,16 @@ function roda(root, o) {
       vel += ((quer ? 5.4 * (1.25 - subida * .7) : 0) - vel) * dt * (quer ? 1.6 : 3.2);
       const antes = ang; ang += vel * dt;
       const m = Math.floor(ang / Math.PI); if (m > meia) { meia = m; range(); if (m % 2 === 0 && o.A && o.A.tone) { o.A.tone(62, .3, 'sine', .07, 0, .8); o.A.hiss(.25, 140, .7, .03, 0, 'lowpass'); } }
-      if (!baldeSoou && voltas >= CHEIO - 2) { baldeSoou = true; sfx(o, 'balde-poco', .5); }
+      if (!poco && !baldeSoou && voltas >= CHEIO - 2) { baldeSoou = true; sfx(o, 'balde-poco', .5); }
       voltas = Math.floor(ang / (Math.PI * 2));
       S.num.textContent = voltas > 0 ? String(voltas) : '';
       { const n = Math.min(LEMBRA.length, Math.floor(voltas / 3)); if (n > lembrou && voltas < CHEIO) { lembrou = n; fala(S.linha, LEMBRA[n - 1]); } }
       if (voltas >= CHEIO) { S.linha.innerHTML = `<p>${L(o, 'O balde bate na boca do poço, cheio.', 'The bucket knocks against the lip of the well, full.')}</p>`; return acaba(1200); }
       if (comecou && vel < .25 && !quer) { parado += dt; if (parado > (BOT() ? .05 : 2.2)) return acaba(200); } else parado = 0;
-      desenha(); requestAnimationFrame(loop);
+      if (poco) poco.quadro({ ang, on: h.on, tranco, dt });
+      if (!poco || ang < 10) desenha(); requestAnimationFrame(loop);
     };
-    const acaba = (ms) => { fim = true; h.solta(); desenha(); setTimeout(() => resolve({ voltas, lembrou: voltas >= CHEIO ? LEMBRA.length : lembrou }), BOT() ? 10 : ms); };
+    const acaba = async (ms) => { fim = true; h.solta(); if (poco) { await poco.fim(voltas >= CHEIO); return resolve({ voltas, lembrou: voltas >= CHEIO ? LEMBRA.length : lembrou }); } desenha(); setTimeout(() => resolve({ voltas, lembrou: voltas >= CHEIO ? LEMBRA.length : lembrou }), BOT() ? 10 : ms); };
     requestAnimationFrame(loop);
   });
 }

@@ -4,15 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Laura, the Blade · The Four Wills</title>
-<meta name="description" content="Capítulo VIII de As Quatro Vontades como livro interativo: Laura, a Lâmina, na Boca Seca.">
+<meta name="description" content="Chapter VIII of The Four Wills, an interactive book: Laura, the Blade, in the Dry Mouth.">
 <meta name="theme-color" content="#120c0b">
 <meta property="og:image" content="assets/images/og-cover.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Jost:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="livro.css?v=31">
-<link rel="stylesheet" href="content/cap08/tema.css?v=31">
-<link rel="stylesheet" href="cap8.css?v=31">
+<link rel="stylesheet" href="livro.css?v=33">
+<link rel="stylesheet" href="content/cap08/tema.css?v=33">
+<link rel="stylesheet" href="cap8.css?v=33">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚔️</text></svg>">
 </head>
 <body data-zona="capital" class="pedra">
@@ -28,8 +28,8 @@
   <div class="tr">
     <span id="pulsoDot" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 21s-7.5-4.6-9.6-9.4C.9 8 3 4 6.8 4c2.2 0 3.6 1.2 5.2 3 1.6-1.8 3-3 5.2-3C21 4 23.1 8 21.6 11.6 19.5 16.4 12 21 12 21z"/></svg><b id="bpmN"></b></span>
     <button class="ic lang txt" aria-label="Ler em português">PT</button>
-    <button id="som" class="ic" aria-label="Som"><svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z"/><path class="w" d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12"/><path class="x" d="M16 9l6 6M22 9l-6 6"/></svg></button>
-    <button id="menuReset" class="ic" aria-label="Recomeçar o capítulo" title="Recomeçar o capítulo"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4h4"/></svg></button>
+    <button id="som" class="ic" aria-label="Sound"><svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z"/><path class="w" d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12"/><path class="x" d="M16 9l6 6M22 9l-6 6"/></svg></button>
+    <button id="menuReset" class="ic" aria-label="Restart the chapter" title="Restart the chapter"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4h4"/></svg></button>
   </div>
 </header>
 
@@ -68,11 +68,11 @@
       <div id="cxText"></div>
       <div class="cxnav"><button id="cxPrev">‹</button><span id="cxPg"></span><button id="cxNext">›</button></div>
     </div>
-    <button id="cxClose" class="ic" aria-label="Fechar">✕</button>
+    <button id="cxClose" class="ic" aria-label="Close">✕</button>
   </div>
 </section>
 
-<section id="cenaModal"><video id="cenaV" playsinline></video><button id="cenaClose" class="ic" aria-label="Fechar">✕</button></section>
+<section id="cenaModal"><video id="cenaV" playsinline></video><button id="cenaClose" class="ic" aria-label="Close">✕</button></section>
 
 <section id="resumo">
   <div class="rsin">
@@ -85,16 +85,17 @@
     <div id="rsPontos" class="rspontos"></div>
     <h3 id="rsSuas"></h3>
     <ul id="rsEsc"></ul>
-    <div class="rsbtns"><a id="rsProx" class="cta" href="#">Capítulo IX</a><button id="rsReler" class="ghost"></button></div>
+    <div class="rsbtns"><a id="rsProx" class="cta" href="#">Chapter IX</a><button id="rsReler" class="ghost"></button></div>
   </div>
 </section>
 
 <script>window.__TESTE8 = /[?&]teste=1/.test(location.search);</script>
-<script src="content/cap08/chapter-config.js?v=31"></script>
-<script src="capitulo8.js?v=31"></script>
-<script src="jogos8.js?v=31"></script>
-<script src="duelo8.js?v=31"></script>
-<script>/* modo de teste: só com ?teste=1 */ if (window.__TESTE8) document.write('<link rel="stylesheet" href="teste8.css?v=31"><script src="teste8.js?v=31"><\/script>');</script>
-<script src="livro8.js?v=31"></script>
+<script src="content/cap08/chapter-config.js?v=33"></script>
+<script src="capitulo8.js?v=33"></script>
+<script src="cenas8.js?v=33"></script>
+<script src="jogos8.js?v=33"></script>
+<script src="duelo8.js?v=33"></script>
+<script>/* modo de teste: só com ?teste=1 */ if (window.__TESTE8) document.write('<link rel="stylesheet" href="teste8.css?v=33"><script src="teste8.js?v=33"><\/script>');</script>
+<script src="livro8.js?v=33"></script>
 </body>
 </html>

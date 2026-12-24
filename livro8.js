@@ -676,6 +676,7 @@ function mostraNumeral(p) { if (!p.numeral) return; document.querySelectorAll('.
 function renderMinijogo(p) {
   const tipo = p.minijogo, done = st.feitos['mg:' + p.id];
   if (done) { appendParas(typeof p.depois === 'function' ? p.depois(st) : p.depois); mostraNumeral(p); return true; }
+  if (tipo === 'roda' && window.CENAS8 && !window.__JOGO_BOT) window.CENAS8.pega(window.LIVRO_DADOS.POCO);   // (v33) as imagens do poço descem enquanto ela fala
   if (tipo === 'erguer' && window.JOGOS8.pegaVid && !window.__JOGO_BOT) window.JOGOS8.pegaVid(vsrc(VID_ESPADA));   // (v28) o vídeo já desce enquanto ela fala
   const dica = typeof U('dica')[tipo] === 'function' ? U('dica')[tipo](st) : U('dica')[tipo];
   box.innerHTML = `<p class="eyebrow">${U('momento')}</p><button class="opt jogar" id="mgGo"><span class="k">▶</span>${U('mg')[tipo]}</button><p class="dica">${dica}</p>`;
@@ -733,7 +734,7 @@ const MG = {
   },
   roda(p) {
     const o = abreOverlay('j8 roda');
-    return window.JOGOS8.roda(o, { lang: LANG, A, img: tx(p.fundo).img, lembra: window.LIVRO_DADOS.LEMBRA.map(tr) }).then((r) => {
+    return window.JOGOS8.roda(o, { lang: LANG, A, poco: window.LIVRO_DADOS.POCO, img: tx(p.fundo).img, lembra: window.LIVRO_DADOS.LEMBRA.map(tr) }).then((r) => {
       st.roda = r; registrar('roda', r.voltas >= 12 ? 'cheio' : 'soltou'); salvar(); fechaOverlay();
       // (v21) S1 e H3: o fundo some, o vento fica; o pulso sobe a 64 e desce devagar, de costas para eles
       if (A.ctx) { A.cala(true); later(() => { if (A.on) A.sfx('vento-campo', .45, () => A.hiss(3, 500, .4, .05)); }, 600); }
@@ -793,6 +794,11 @@ function irProxima() {
   st.i = j; A.ctx && A.virar();
   const pj = P[j];
   if (pj.cenaAuto && !st.feitos['cena:' + pj.id]) { st.feitos['cena:' + pj.id] = 1; salvar(); setFundo(resolveFundo(pj)); return cutscene(pj.cenaAuto).then(() => render(1)); }
+  // (v33) o Maior: antes da página, os olhos dela se acostumam com o escuro
+  if (pj.viva && window.CENAS8 && !window.__JOGO_BOT && !st.feitos['viva:' + pj.id]) {
+    st.feitos['viva:' + pj.id] = 1; salvar(); A.stopNarr();
+    return window.CENAS8.escuro(abreOverlay('escuro8'), { A, src: vsrc(pj.viva), pular: U('pular') }).then((viu) => { if (viu) { st.feitos['vsom:' + pj.viva] = 1; salvar(); } fechaOverlay(); render(1); });
+  }
   render(1);
 }
 function irAnterior() {
@@ -802,18 +808,26 @@ function irAnterior() {
 }
 btnNext.onclick = () => { if (!btnNext.disabled) irProxima(); };
 btnPrev.onclick = irAnterior;
+// (v32) avançar vale na tela toda e também aciona o "Continuar"; com Tab, Enter e Espaço ficam com o botão escolhido
+let porTab = false;
+addEventListener('keydown', (e) => { if (e.key === 'Tab') porTab = true; }, true);
+addEventListener('pointerdown', () => { porTab = false; }, true);
+const leitura = () => !document.body.classList.contains('mg-on') && $('#cover').classList.contains('hide') && !$('#codex').classList.contains('show') && !$('#cenaModal').classList.contains('show') && !$('#resumo').classList.contains('show');
+const avanca = () => { const c = box.querySelector('.opt.cont:not(:disabled)'); if (c) c.click(); else if (!btnNext.disabled) irProxima(); };
 addEventListener('keydown', (e) => {
-  if (document.body.classList.contains('mg-on') || !$('#cover').classList.contains('hide')) return;
+  if (document.body.classList.contains('mg-on') || !$('#cover').classList.contains('hide') || $('#resumo').classList.contains('show') || $('#cenaModal').classList.contains('show')) return;
+  if (porTab && (e.key === 'Enter' || e.key === ' ') && document.activeElement && document.activeElement.matches('button, a')) return;
   if ($('#codex').classList.contains('show')) { if (e.key === 'Escape') $('#codex').classList.remove('show'); return; }
-  if (['ArrowRight', 'Enter', ' '].includes(e.key)) { e.preventDefault(); if (!btnNext.disabled) irProxima(); }
+  if (['ArrowRight', 'Enter', ' '].includes(e.key)) { e.preventDefault(); if (!e.repeat) avanca(); }
   else if (e.key === 'ArrowLeft') irAnterior();
   else if (/^[1-4]$/.test(e.key)) { const b = box.querySelectorAll('.opt:not(:disabled)')[+e.key - 1]; b && b.click(); }
 });
 let sx = null, sy = null;
-panel.addEventListener('touchstart', (e) => { sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, { passive: true });
-panel.addEventListener('touchend', (e) => {
+document.addEventListener('touchstart', (e) => { if (e.touches.length > 1 || !leitura()) { sx = null; return; } sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, { passive: true });
+document.addEventListener('touchcancel', () => { sx = null; });
+document.addEventListener('touchend', (e) => {
   if (sx == null) return; const dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy; sx = null;
-  if (Math.abs(dx) > 70 && Math.abs(dx) > Math.abs(dy) * 1.5) { if (dx < 0 && !btnNext.disabled) irProxima(); else if (dx > 0) irAnterior(); }
+  if (Math.abs(dx) > 70 && Math.abs(dx) > Math.abs(dy) * 1.5) { if (!leitura()) return; if (dx < 0) avanca(); else if (!btnPrev.disabled) irAnterior(); }
 });
 
 // ---------------------------------------------------------------- resumo final
@@ -924,6 +938,7 @@ function aplicaIdioma() {
   document.querySelectorAll('.lang').forEach((b) => { b.textContent = LANG === 'pt' ? 'EN' : 'PT'; b.setAttribute('aria-label', LANG === 'pt' ? 'Read in English' : 'Ler em português'); });
   $('#cvEye').textContent = U('coverEye'); $('#cvSub').textContent = LANG === 'en' ? L.subtituloEn : L.subtitulo; $('#cvLede').textContent = U('coverLede');
   $('#cvGo').textContent = salvo && salvo.i > 0 ? U('coverRestart') : U('coverGo'); $('#cvCont').textContent = U('coverCont'); $('#cvHint').textContent = U('coverHint');
+  $('#som').setAttribute('aria-label', U('rotSom')); $('#menuReset').setAttribute('aria-label', U('rotReset')); $('#menuReset').title = U('rotReset'); $('#cxClose').setAttribute('aria-label', U('rotFecha')); $('#cenaClose').setAttribute('aria-label', U('rotFecha'));
   $('.tl .cap').textContent = U('capN'); $('#rhead').textContent = `${L.titulo} · ${LANG === 'en' ? L.subtituloEn : L.subtitulo}`;
   $('#rsEye').textContent = U('fimCap'); $('#rsH').textContent = U('ficou'); $('#rsSuas').textContent = U('suas'); $('#rsReler').textContent = U('reler');
   $('#rsProx').textContent = (LANG === 'en' ? L.proximo.tituloEn : L.proximo.titulo) + (L.proximo.url ? ' →' : '');
