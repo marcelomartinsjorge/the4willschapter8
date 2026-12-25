@@ -67,7 +67,7 @@ const TX = {
     cedoPesado: 'Saio cedo demais. Ele vê, e corrige no ar.',
     marca: ['A maça pega o escudo de lado. O escudo entorta para dentro e bate no meu peito.', 'O golpe passa. O escudo racha.', 'A maça pega o meu ombro. Caio sobre um joelho e levanto.'],
     reset: 'Recuo três passos. Ele também. Recomeça.',
-    fase2: ['Ele grita. Os golpes começam a vir mais rápido, e mais perto.', 'A maça passa por cima do escudo. O ferro raspa no meu braço, entre a ombreira e a manopla.', 'Quente. Sangue. É meu.', 'Do outro lado do vale, os Grakh gritam uma palavra, muitas vezes: — Assobio! Assobio sangrar!', 'Não sei o que querem dizer. Sei que é comigo.'],
+    fase2: ['Ele grita. Os golpes começam a vir mais rápido, e mais perto.', 'A maça passa por cima do escudo. O ferro raspa no meu braço, entre a ombreira e a manopla.', 'Quente. Sangue. É meu.', 'Do outro lado do vale, os Grakh gritam uma palavra, muitas vezes: — Assobio! Assobio sangrar!', 'Gritam olhando para mim, e eu não conheço a palavra.'],
     fase3: ['Ele sangra pelos braços, pelo flanco. Fica entre mim e os acampamentos e não sai dali.', 'Pela primeira vez ele fala. Uma palavra, rouca, olhando para mim:', '— Assobio.'],
     rodear: 'Ando para o lado dos acampamentos. Ele urra e vem atrás, aberto.',
     fim: ['Ele desce a maça com tudo. Saio da frente dela por um palmo.', 'Atrás da coxa dele, onde nada protege, abro o corte.'],
@@ -112,7 +112,7 @@ const TX = {
     cedoPesado: 'I move too soon. He sees it, and corrects in the air.',
     marca: ['The mace catches the shield edge-on. The shield buckles inward and hits my chest.', 'The blow gets through. The shield cracks.', 'The mace catches my shoulder. I go down on one knee and get up.'],
     reset: 'I fall back three paces. So does he. It starts over.',
-    fase2: ['He shouts. The blows start coming faster, and closer.', 'The mace goes over the shield. The iron scrapes my arm, between the pauldron and the gauntlet.', 'Warm. Blood. It’s mine.', 'Across the valley, the Grakh shout one word, over and over: — Whistle! Whistle bleed!', 'I don’t know what they mean. I know it’s about me.'],
+    fase2: ['He shouts. The blows start coming faster, and closer.', 'The mace goes over the shield. The iron scrapes my arm, between the pauldron and the gauntlet.', 'Warm. Blood. It’s mine.', 'Across the valley, the Grakh shout one word, over and over: — Whistle! Whistle bleed!', 'They shout it looking at me, and I don’t know the word.'],
     fase3: ['He is bleeding from the arms, from the flank. He stays between me and the camps and won’t leave that spot.', 'For the first time he speaks. One word, hoarse, looking at me:', '— Whistle.'],
     rodear: 'I walk toward the camps. He roars and comes after me, open.',
     fim: ['He brings the mace down with everything he has. I get out from under it by a hand’s width.', 'Behind his thigh, where nothing protects him, I open the cut.'],
@@ -320,14 +320,14 @@ const TX3 = {
     dCedo: (n) => `Você tocou cedo ${n === 1 ? 'uma vez' : n === 2 ? 'duas vezes' : n + ' vezes'}. Espere o círculo fechar na bolinha.`,
     dTarde: (n) => `Você tocou tarde, ou não tocou, ${n === 1 ? 'uma vez' : n === 2 ? 'duas vezes' : n + ' vezes'}. O toque é quando o círculo encosta na bolinha.`,
     dPesado: (n) => `Você saiu cedo do golpe pesado ${n === 1 ? 'uma vez' : n === 2 ? 'duas vezes' : n + ' vezes'}. Espere a maça descer.`,
-    dNada: 'Toque quando o círculo fechar na bolinha.', pular: 'Seguir a história', pularQ: 'A Laura vence, mas sai quase caindo.',
+    dNada: 'Toque quando o círculo fechar na bolinha.', dPasso: 'O escudo só segura. O passo lateral abre a guarda dele.', dChame: 'Chame a rajada.', pular: 'Seguir a história', pularQ: 'A Laura vence, mas sai quase caindo.',
   },
   en: {
     tr0: 'Practice, no danger. Tap only when the big circle closes on the dot.', trCedo: 'Too soon. The circle was still open. Again.', trTarde: 'Too late. The circle had already closed. Again.', trOk: 'That is the moment. It holds for everything in this fight.',
     dCedo: (n) => `You tapped too soon ${n === 1 ? 'once' : n === 2 ? 'twice' : n + ' times'}. Wait for the circle to close on the dot.`,
     dTarde: (n) => `You tapped too late, or not at all, ${n === 1 ? 'once' : n === 2 ? 'twice' : n + ' times'}. Tap when the circle touches the dot.`,
     dPesado: (n) => `You left the heavy blow too soon ${n === 1 ? 'once' : n === 2 ? 'twice' : n + ' times'}. Wait for the mace to come down.`,
-    dNada: 'Tap when the circle closes on the dot.', pular: 'Go on with the story', pularQ: 'Laura wins, but comes out barely standing.',
+    dNada: 'Tap when the circle closes on the dot.', dPasso: 'The shield only holds. The sidestep opens his guard.', dChame: 'Call the volley.', pular: 'Go on with the story', pularQ: 'Laura wins, but comes out barely standing.',
   },
 };
 function start(root, opts) {
@@ -375,10 +375,13 @@ function start(root, opts) {
 
     // ------------------------------------------------------------ estado
     const R = { leituras: 0, laterais: 0, marcas: 0, recomecos: 0, rodeou: false, golpesRecebidos: 0, deslizes: 0, respostas: 0, quedas: 0, t0: performance.now() };
-    let bpm = opts.bpm || 52, base = opts.bpm || 52;
+    let bpm = opts.fase > 1 ? 82 : opts.bpm || 52, base = opts.fase > 1 ? 78 : opts.bpm || 52;
     if (BOT()) window.__D8R = R;
     const HPMAX = maior ? (opts.rajadas || 4) : 180;
-    let hp = HPMAX, fase = 1, marcas = 0, hpFase = HPMAX, revelado = null, rodeando = false, ombroUsado = 0, fimPronto = false, acabou = false;
+    const corteCav = !maior && (opts.bonus || {}).ordem === 'grakh', maisArcos = maior && (opts.bonus || {}).ordem === 'bronze';   // (v34) a ordem da f04: cada uma ajuda numa das duas lutas, e o jogo não avisa
+    let arcos = maisArcos ? 1 : 0, pesadoSeg = 0, respSeg = 0;
+    const FI = !maior && opts.fase > 1 ? opts.fase : 1;   // (v34) quem cai volta à fase em que caiu, com a vida inteira
+    let hp = FI === 3 ? Math.round(HPMAX * .25) : FI === 2 ? Math.round(HPMAX * .6) : corteCav ? Math.round(HPMAX * .86) : HPMAX, fase = FI, marcas = 0, hpFase = HPMAX, revelado = null, rodeando = false, ombroUsado = 0, fimPronto = false, acabou = false;
     let poseL = 'guarda', poseLt = 0, kAnim = { nome: 'guarda', f: 0, t: 0 }, ring = null, shake = 0, flash = 0, rajadaFx = 0, escuro = maior ? .12 : 0;
     const BB = opts.bonus || {};
     let VMAX = 100 + (BB.comer ? 12 : 0) + (BB.agua ? 12 : 0), vida = VMAX, lamina = !maior && BB.espada === 'levar' ? 34 : 0, primeiroLido = !maior && !!BB.leu;
@@ -612,6 +615,7 @@ function start(root, opts) {
       zoom = Math.max(0, zoom - dt * .35); faixas += (faixasAlvo - faixas) * Math.min(1, dt * 5); cinza = Math.max(0, cinza - dt * .25);
       rastro = Math.max(0, rastro - dt * 2.4); respingo = Math.max(0, respingo - dt * .55);
       if (fase >= 2 && !maior && Math.random() < dt * 1.4) sangue(LX + CL.x + 30, CHAO - LH * .6, 2, -1, .25);   // o braço dela pinga
+      if (corteCav && fase === 1 && !acabou && Math.random() < dt * 1.1) sangue(KX - 20, CHAO - KH * .52, 2, 1, .25);   // o corte da cavalaria pinga
       shake = Math.max(0, shake - dt * 2.2); flash = Math.max(0, flash - dt * 1.4); rajadaFx = Math.max(0, rajadaFx - dt * .9);
       bpm += (base - bpm) * dt * .04; batidas(dt); hud(); desenha(dt); requestAnimationFrame(loop);
     };
@@ -690,7 +694,7 @@ function start(root, opts) {
       const licao = !pior ? t3.dNada : erros.pesado === pior && !maior ? t3.dPesado(pior) : erros.cedo === pior ? t3.dCedo(pior) : t3.dTarde(pior);
       ov.innerHTML = `<div class="d8-rin"><h2>${t.perdeuT}</h2><p class="d8-licao">${licao}</p><button class="cta d8-denovo">${t.denovo}</button>${nD >= 3 ? `<div class="d8-seguir"><button class="d8-pular">${t3.pular}</button><small>${t3.pularQ}</small></div>` : ''}</div>`;
       root.querySelector('.d8').appendChild(ov);
-      const de = () => { encerra(); start(root, Object.assign({}, opts, { derrotas: (opts.derrotas || 0) + 1 })).then(resolve); };
+      const de = () => { encerra(); start(root, Object.assign({}, opts, { derrotas: (opts.derrotas || 0) + 1, fase: maior ? 1 : fase })).then(resolve); };
       ov.querySelector('.d8-denovo').onclick = de;
       const pl = ov.querySelector('.d8-pular');
       if (pl) pl.onclick = () => { pl.onclick = null; encerra(); const t0 = R.t0; delete R.t0; resolve(Object.assign(R, { tempo: Math.round((performance.now() - t0) / 1000), bpm: 150, bpmFinal: 150, vida: 8, derrotas: nD, pulou: true })); };   // (v30) o pior estado
@@ -830,7 +834,8 @@ function start(root, opts) {
         if (fimPronto) { await fim(); return; }
         const dano = rodeando ? 24 : 14;
         MOM.golpeDela(true); sfx('corte', .8); grunhe('kronk-apanha1', .8); hp = Math.max(1, hp - dano); shake = .35; anima('apanha').then(guarda); linha(t.contraGolpe); if (fase === 3) fala('kronk-ficar', { atraso: 300 });
-      } else if ((j === 'perfeito' || j === 'bom') && r.k === 'escudo') { MOM.escudo(true); sfx('escudo-impacto-2', .9); shake = .3; popTxt(t.rot.segurou, 'meio'); linha(t.segurouPesado); bpm += escudoUp ? 3 : 7; R.respostas++; ganha(6); }
+      } else if ((j === 'perfeito' || j === 'bom') && r.k === 'escudo') { MOM.escudo(true); sfx('escudo-impacto-2', .9); shake = .3; popTxt(t.rot.segurou, 'meio'); linha(t.segurouPesado); bpm += escudoUp ? 3 : 7; if (fase >= 2 && !escudoUp && !treino) { vida = Math.max(0, vida - 9); flash = .25; }   // (v34) segurar o pesado cansa: da fase 2 em diante custa vida
+        R.respostas++; ganha(6); if (fimPronto && ++pesadoSeg % 2 === 0) { await espera(1300); linha(t3.dPasso, 'ler'); await espera(1900); } }
       else { popTxt(j === 'cedo' ? t.rot.cedo : t.rot.tarde, 'mal'); leva(18, t.marca[Math.floor(Math.random() * 3)]); }
     };
     const agarrar = async (lido) => {
@@ -891,7 +896,10 @@ function start(root, opts) {
     };
 
     const kronk = async () => {
-      linha(t.intro); fala('laura-comeco' + ['', '-b', '-c'][Math.min(2, opts.derrotas || 0)], { atraso: 500 });   // (v33) quem cai e volta ouve outra await espera(1200); await calou(); await abertura();
+      if (FI > 1 && !furia) tocaLoop('tambores-furia-loop', .32).then((h) => { if (acabou) { if (A && A.stop) A.stop(h, .3); } else furia = h; });
+      if (FI === 3) { linha(t.fase3[2], 'cena'); fala('kronk-assobio', { certa: true, semLegenda: true, atraso: 450 }); await espera(1500); await calou(); await espera(500); fala('laura-palavra-b', { certa: true }); await calou(); }
+      else { linha(t.intro); fala('laura-comeco' + ['', '-b', '-c'][Math.min(2, opts.derrotas || 0)], { atraso: 500 }); await espera(1200); await calou(); }   // (v33) quem cai e volta ouve outra
+      await abertura();
       while (!acabou && !perdido) {
         await turnoDela(); await calou(); if (acabou) return; if (perdeu()) return derrota();
         if (fase === 1 && hp <= HPMAX * .6) {
@@ -973,7 +981,8 @@ function start(root, opts) {
         const k = await escolhe(ops);
         if (k !== 'escudo' && k !== 'manter') solta();
         if (areiaCD > 0) areiaCD--;
-        if (k === 'respirar') { base = Math.max(96, base - 10); bpm = Math.max(base, bpm - 14); pose('respirar', 1.1); linha(t.respirouM); semFlecha++; }
+        respSeg = k === 'respirar' ? respSeg + 1 : 0;
+        if (k === 'respirar') { base = Math.max(96, base - 10); bpm = Math.max(base, bpm - 14); pose('respirar', 1.1); linha(t.respirouM); semFlecha++; if (respSeg >= 4 && ops.some((x) => x.k === 'chamar')) { respSeg = 0; await espera(1100); linha(t3.dChame, 'ler'); await espera(1500); } }
         else if (k === 'escudo' || k === 'manter') { if (!escudoUp) { escudoUp = true; escudoHP = 30; bpm += 4; linha(t.escudoUp); } else { bpm += 3; linha(t.escudoMantem); } pose('escudo', 1); semFlecha++; }
         else if (k === 'ler') { lidoM = true; bpm += 2; linha(t.lerOk, 'ler'); }
         else if (k === 'soltar') { bpm += 4; const r = await anel('eu', .8, [{ k: 'agora', rot: t.agora, cls: 'agora' }]); const j = julga(r.err, .14 * janelaK()); if (j === 'perfeito' || j === 'bom') { presa = false; MOM.lateral(); linha(t.soltouM); } else linha(t.naoSoltou, 'mal'); semFlecha++; }
@@ -997,6 +1006,7 @@ function start(root, opts) {
         const j = julga(r.err, .11 * janelaK());
         forca = j === 'perfeito' ? 1 : j === 'bom' ? .75 : .25;
       }
+      if (naHora && arcos > 0 && forca >= .75) { arcos--; forca *= 1.9; sfx('virotes', .8); flechas(); await espera(260); }   // os arcos que sobraram na crista
       forca *= aberto ? (cegoT > 0 || CE.hit > .3 ? 1.35 : 1.25) : .6;
       forca = Math.round(forca * 100) / 100;
       const ultima = hp - forca <= 0;

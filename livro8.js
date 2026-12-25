@@ -678,6 +678,7 @@ function renderMinijogo(p) {
   if (done) { appendParas(typeof p.depois === 'function' ? p.depois(st) : p.depois); mostraNumeral(p); return true; }
   if (tipo === 'roda' && window.CENAS8 && !window.__JOGO_BOT) window.CENAS8.pega(window.LIVRO_DADOS.POCO);   // (v33) as imagens do poço descem enquanto ela fala
   if (tipo === 'erguer' && window.JOGOS8.pegaVid && !window.__JOGO_BOT) window.JOGOS8.pegaVid(vsrc(VID_ESPADA));   // (v28) o vídeo já desce enquanto ela fala
+  if (tipo === 'conta' && !window.__JOGO_BOT) [CAMPO8()].concat(['costas', 'lado', 'joelhos', 'pe', 'pe2', 'pe3'].map((k) => 'assets/sprites/vivos/' + k + '.webp')).forEach((x) => { new Image().src = x; });   // (v34) as imagens do campo descem enquanto ela fala
   const dica = typeof U('dica')[tipo] === 'function' ? U('dica')[tipo](st) : U('dica')[tipo];
   box.innerHTML = `<p class="eyebrow">${U('momento')}</p><button class="opt jogar" id="mgGo"><span class="k">▶</span>${U('mg')[tipo]}</button><p class="dica">${dica}</p>`;
   $('#mgGo').onclick = () => { box.innerHTML = ''; MG[tipo](p).then(() => {
@@ -702,7 +703,8 @@ function renderMinijogo(p) {
 const pegaBpm = (r) => { if (r && Number.isFinite(r.bpm)) { st.bpm = r.bpm; Coracao.agora(r.bpm); } };
 const tx = (x) => (typeof x === 'function' ? x(st) : x);
 // (v16) o que a Laura fez no capítulo pesa no duelo
-const bonusDuelo = () => ({ espada: st.escolhas.espada || null, comer: st.escolhas.promessaMae === 'comer', agua: !!(st.f && st.f.guardou), pai: st.escolhas.pai === 'visitar', leu: !!(st.f && st.f.desmascarou === 'certo') });
+const bonusDuelo = () => ({ espada: st.escolhas.espada || null, comer: st.escolhas.promessaMae === 'comer', agua: !!(st.f && st.f.guardou), pai: st.escolhas.pai === 'visitar', leu: !!(st.f && st.f.desmascarou === 'certo'), ordem: st.escolhas.ordem8 || null });
+const CAMPO8 = () => (IS_TOUCH ? 'assets/images/m/f-campo.webp' : 'assets/images/f-campo.jpg');
 const VID_ESPADA = 'assets/video/f07-espada.mp4';
 const MG = {
   // ---------- Ler o corpo: um suspeito por noite, quatro olhares em seis lugares
@@ -752,12 +754,16 @@ const MG = {
     if (A.ctx) A.cala(true);
     return window.JOGOS8.erguer(o, { lang: LANG, A, img: tx(p.fundo).img, alvo: vd >= 55 ? 1 : .6, cede: vd < 25, vida: vd, video: vsrc(VID_ESPADA) }).then((r) => { st.erguer = r; salvar(); fechaOverlay(); });
   },
+  junta(p) {
+    const o = abreOverlay('j8 junta');
+    return window.JOGOS8.junta(o, { lang: LANG, A, img: IS_TOUCH ? 'assets/images/m/f-bronze.webp' : 'assets/images/f-bronze.jpg' }).then((r) => { st.junta = r; salvar(); fechaOverlay(); });
+  },
   conta(p) {
     const o = abreOverlay('j8 conta'), D = window.LIVRO_DADOS;
     const rostos = [];
     if (!(st.mortos || []).includes('ansel')) rostos.push({ img: D.RETRATO('ansel'), nome: 'Ansel' });
     rostos.push({ img: D.RETRATO('varr'), nome: 'Varr' }, { img: D.RETRATO('intendente'), nome: tr(D.INTENDENTE) });
-    return window.JOGOS8.conta(o, { lang: LANG, A, img: tx(p.fundo).img, total: D.sobreviventes(st), rostos }).then((r) => { st.conta = r; salvar(); fechaOverlay(); });
+    return window.JOGOS8.conta(o, { lang: LANG, A, img: tx(p.fundo).img, campo: CAMPO8(), total: D.sobreviventes(st), rostos }).then((r) => { st.conta = r; salvar(); fechaOverlay(); });
   },
   // ---------- o Grakh grande: o motor dos Caps. II e IV, com o corpo do Kronk do Cap. VI
   duelo(p) {
